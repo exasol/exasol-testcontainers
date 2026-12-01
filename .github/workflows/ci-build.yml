@@ -75,7 +75,7 @@ jobs:
       - name: Run fast tests
         id: build-quick-verify
         run: |
-          mvn --batch-mode clean verify -Pfast -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
+          ./mvnw --batch-mode clean verify -Pfast -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
       - {
         name: Fix "VM Crashed" error by allowing unprivileged user namespaces,
         id: fix-vm-crashed,
@@ -84,7 +84,7 @@ jobs:
       - name: Run tests and build with Maven
         id: build-pk-verify
         run: |
-          mvn --batch-mode verify -Pslow -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
+          ./mvnw --batch-mode verify -Pslow -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
       - name: Sonar analysis
         id: sonar-analysis
         if: ${{ env.SONAR_TOKEN != null && matrix.exasol_db_version == env.DEFAULT_EXASOL_DB_VERSION }}

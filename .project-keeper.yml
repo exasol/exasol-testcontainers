@@ -29,7 +29,7 @@ build:
             name: Run fast tests
             id: build-quick-verify
             run: |
-              mvn --batch-mode clean verify -Pfast -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
+              ./mvnw --batch-mode clean verify -Pfast -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
         # Enable slow tests
         - action: REPLACE
           job: matrix-build
@@ -38,4 +38,4 @@ build:
             name: Run tests and build with Maven
             id: build-pk-verify
             run: |
-              mvn --batch-mode verify -Pslow -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
+              ./mvnw --batch-mode verify -Pslow -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
