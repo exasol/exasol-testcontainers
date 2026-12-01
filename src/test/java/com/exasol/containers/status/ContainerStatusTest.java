@@ -18,8 +18,6 @@ import com.exasol.containers.slc.ScriptLanguageContainer;
 import com.exasol.containers.slc.ScriptLanguageContainer.Builder;
 import com.exasol.containers.slc.ScriptLanguageContainer.Language;
 import com.exasol.testutil.SerializableVerifier;
-import com.jparams.verifier.tostring.ToStringVerifier;
-
 import nl.jqno.equalsverifier.EqualsVerifier;
 
 @Tag("fast")
@@ -32,7 +30,10 @@ class ContainerStatusTest {
 
     @Test
     void testToString() {
-        ToStringVerifier.forClass(ContainerStatus.class).verify();
+        final ContainerStatus status = ContainerStatus.create("container");
+        assertThat(status.toString(), equalTo("ContainerStatus [containerId=container, "
+                + "serviceStatuses={UDF=NOT_CHECKED, BUCKETFS=NOT_CHECKED, JDBC=NOT_CHECKED}, "
+                + "appliedWorkarounds=[], installedSlcs=[]]"));
     }
 
     @Test
