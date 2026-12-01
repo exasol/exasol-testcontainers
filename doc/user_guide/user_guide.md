@@ -183,7 +183,7 @@ As you will learn in section ["Automatic Cluster Configuration Parsing"](#automa
 
 Unfortunately this in case of exposed ports, this mechanism kicks in too late. Ports must be exposed _before_ the container starts. And at that time the cluster configuration obviously is not available yet.
 
-If the image reference has no detectable version, or if you use non-standard ports for your services, you must expose the ports manually using the "withExposedPorts(...)" method when you instantiate the container. Keep in mind that doing this overrides the default ports that are exposed by the container, so make sure you also include those in the "withExposedPorts(...)".
+ETC uses the standard database and BucketFS ports even when the image reference has no detectable version. If your services use non-standard ports, expose them manually using `withExposedPorts(...)` when you instantiate the container. This overrides all default exposed ports, so include every port your test requires.
 
 ## Overriding the Docker Image in a Build
 
@@ -440,7 +440,7 @@ Exasol ships with a utility called `exasupport`. This programs creates an archiv
 * Configuration
 * Core-dumps (if any)
 
-You can tell ETC to create such a package for a supported image with a detectable version. ETC skips support archive collection when the image reference has no detectable version.
+You can configure ETC to create such a package for a supported image, including one whose version cannot be detected from its reference.
 
 One way is to request that via the API:
 

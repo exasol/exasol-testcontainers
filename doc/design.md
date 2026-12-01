@@ -30,7 +30,7 @@ Needs: dsn
 
 # Solution Strategy
 
-ETC 9.0.0 supports Exasol 2025 and later. ETC uses the current database and BucketFS ports and UTC BucketFS log timestamps. For image references without a detectable version, users must explicitly configure the exposed ports, and ETC skips support archive collection. Reuse can be requested for these references. ETC assumes that the UDF language container is already extracted and does not monitor its extraction.
+ETC 9.0.0 supports Exasol 2025 and later. ETC uses the current database and BucketFS ports and UTC BucketFS log timestamps, including for image references without a detectable version. Reuse can be requested and configured support archive collection runs for these references. ETC assumes that the UDF language container is already extracted and does not monitor its extraction.
 
 Exasol is [available as Docker image on DockerHub](https://hub.docker.com/r/exasol/docker-db) this is the basis for setting up a integration test environment with Exasol with reasonable effort on machines that have Docker installed.
 

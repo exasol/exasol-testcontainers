@@ -23,7 +23,7 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 
 ## Refactoring
 
-* #306: Simplified legacy database-version paths for supported releases. ETC assumes UDF language containers are already extracted and no longer waits for their extraction. Image references without a detectable version require explicitly configured exposed ports.
+* #306: Simplified legacy database-version paths for supported releases. ETC assumes UDF language containers are already extracted and no longer waits for their extraction. Image references without a detectable version use the standard exposed ports by default.
 
 ## Security
 

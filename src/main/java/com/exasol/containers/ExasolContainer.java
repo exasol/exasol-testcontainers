@@ -21,7 +21,6 @@ import java.sql.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,7 +65,7 @@ import com.jcraft.jsch.JSchException;
  */
 // [external->dsn~testcontainer-framework-controls-docker-image-download~1]
 // [impl->dsn~exasol-container-controls-docker-container~1]
-@SuppressWarnings({ "squid:S2160" }) // Preserve legacy APIs; superclass does not override equals/hashCode.
+@SuppressWarnings("squid:S2160") // Superclass adds state but does not override equals() and hashCode().
 public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseContainer<T> {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExasolContainer.class);
     private static final long CONNECTION_TEST_RETRY_INTERVAL_MILLISECONDS = 500L;
@@ -828,12 +827,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     }
 
     private void collectSupportInformation(final ExitType exitType) {
-        if (this.dockerImageReference.hasMajor()) {
-            this.supportInformationRetriever.run(exitType);
-        } else {
-            LOGGER.info("Skipping support information retrieval for image with unknown version {}",
-                    this.dockerImageReference);
-        }
+        this.supportInformationRetriever.run(exitType);
     }
 
     /**
@@ -842,12 +836,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @return default internal port of the BucketFS
      */
     public int getDefaultInternalBucketfsPort() {
-        if (this.dockerImageReference.hasMajor() && this.dockerImageReference.hasMinor()
-                && this.dockerImageReference.hasFix()) {
-            return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
-        } else {
-            throw new PortDetectionException("BucketFS");
-        }
+        return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
     }
 
     /**

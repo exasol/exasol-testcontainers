@@ -2,6 +2,8 @@ package com.exasol.containers;
 
 import static com.exasol.containers.ExasolContainerConstants.SSH_PORT;
 import static com.exasol.containers.ExasolContainerConstants.SSH_USER;
+import static com.exasol.containers.ExasolContainerConstants.DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE;
+import static com.exasol.containers.ExasolContainerConstants.DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -115,12 +117,14 @@ class ExasolContainerTest {
     }
 
     @Test
-    void testCouldNotExtractPort() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>("unknown", false)) {
-            final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                    container::configure);
-            assertThat(exception.getMessage(), equalTo(
-                    "Could not detect internal ports for custom image. Please specify the port explicitly using withExposedPorts()."));
+    void unknownImageUsesCurrentPortsAndAllowsReuse() {
+        try (final ExasolContainer<?> container = new ExasolContainer<>("unknown-image", false)) {
+            assertThat(container.getDefaultInternalDatabasePort(), equalTo(DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE));
+            assertThat(container.getDefaultInternalBucketfsPort(), equalTo(DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE));
+            assertThat(container.getExposedPorts(), hasItems(DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE,
+                    DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE));
+            assertThat(container.withReuse(true).isShouldBeReused(), is(true));
+            assertThat(container.withExposedPorts(1234, 5678).getExposedPorts(), containsInAnyOrder(1234, 5678));
         }
     }
 
