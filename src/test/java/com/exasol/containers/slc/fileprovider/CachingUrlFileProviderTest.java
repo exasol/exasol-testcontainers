@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,21 +44,21 @@ class CachingUrlFileProviderTest {
     @Test
     void createsCacheDirIfNotExists() throws MalformedURLException {
         final Path cacheDir = tempDir.resolve("cache/dir/another/dir");
-        testee(new URL("http://url"), cacheDir).getLocalFile();
+        testee(URI.create("http://url").toURL(), cacheDir).getLocalFile();
         assertThat(Files.exists(cacheDir), is(true));
     }
 
     @Test
     void doesNotcreateCacheDirIfExists() throws MalformedURLException {
         final Path cacheDir = tempDir;
-        testee(new URL("http://url"), cacheDir).getLocalFile();
+        testee(URI.create("http://url").toURL(), cacheDir).getLocalFile();
         assertThat(Files.exists(cacheDir), is(true));
     }
 
     // [utest->dsn~install-custom-slc.url~1]
     @Test
     void downloadFileIfMissing() throws MalformedURLException {
-        final URL url = new URL("http://url/file");
+        final URL url = URI.create("http://url/file").toURL();
         testee(url, tempDir).getLocalFile();
         verify(urlDownloaderMock).download(url, tempDir.resolve("file"));
     }
@@ -65,7 +66,7 @@ class CachingUrlFileProviderTest {
     @Test
     void doesNotDownloadFileIfExists() throws IOException {
         Files.createFile(tempDir.resolve("file"));
-        final URL url = new URL("http://url/file");
+        final URL url = URI.create("http://url/file").toURL();
         testee(url, tempDir).getLocalFile();
         verify(urlDownloaderMock, never()).download(any(URL.class), any(Path.class));
     }

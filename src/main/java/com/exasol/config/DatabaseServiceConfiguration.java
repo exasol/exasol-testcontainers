@@ -51,6 +51,11 @@ public class DatabaseServiceConfiguration {
         private String databaseName;
         private int port;
 
+        /** Create a builder with default configuration values. */
+        public Builder() {
+            // Empty constructor required to add JavaDoc comment
+        }
+
         /**
          * Set the name of the database provided by the service.
          *

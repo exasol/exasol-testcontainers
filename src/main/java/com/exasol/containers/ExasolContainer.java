@@ -120,7 +120,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param allowImageOverride set to {@code true} if you want to let users override the image via property
      * @see DockerImageReferenceFactory#parse(String) Examples for supported reference types
      */
-    @SuppressWarnings("java:S1874") // This constructor is different from JdbcDatabaseContainer(String) and not
+    @SuppressWarnings({ "java:S1874", "this-escape" }) // This constructor is different from JdbcDatabaseContainer(String) and not
     // deprecated
     // [impl->dsn~override-docker-image-via-java-property~1]
     public ExasolContainer(final String dockerImageName, final boolean allowImageOverride) {
@@ -128,6 +128,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         this.supportInformationRetriever = new SupportInformationRetriever(this);
     }
 
+    @SuppressWarnings("this-escape") // Helpers retain this container as their service provider during construction.
     private ExasolContainer(final ExasolDockerImageReference dockerImageReference) {
         super(DockerImageName.parse(dockerImageReference.toString()));
         this.dockerImageReference = dockerImageReference;

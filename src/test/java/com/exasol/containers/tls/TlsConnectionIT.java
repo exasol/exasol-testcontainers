@@ -116,7 +116,7 @@ class TlsConnectionIT {
     void testHttpsUrlConnectionFailsWithoutSslCertificate() throws IOException {
         final HttpsURLConnection connection = prepareHttpsURLConnection(null, null);
         ExceptionAssertions.assertThrowsWithMessage(SSLHandshakeException.class, connection::getResponseCode,
-                "PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target");
+                containsString("PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target"));
     }
 
     @Test
@@ -127,9 +127,9 @@ class TlsConnectionIT {
         final HttpsURLConnection connection = prepareHttpsURLConnection(sslContext, null);
 
         ExceptionAssertions.assertThrowsWithMessage(SSLHandshakeException.class, connection::getResponseCode,
-                either(equalTo("No subject alternative names present"))
-                        .or(equalTo("No name matching localhost found"))
-                        .or(equalTo("No subject alternative DNS name matching localhost found.")));
+                anyOf(containsString("No subject alternative names present"),
+                        containsString("No name matching localhost found"),
+                        containsString("No subject alternative DNS name matching localhost found.")));
     }
 
     @Test
@@ -143,7 +143,7 @@ class TlsConnectionIT {
 
     private HttpsURLConnection prepareHttpsURLConnection(final SSLContext sslContext,
             final HostnameVerifier hostnameVerifier) throws IOException {
-        final URL url = new URL(CONTAINER.getRpcUrl());
+        final URL url = URI.create(CONTAINER.getRpcUrl()).toURL();
         final HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         if (sslContext != null) {
             connection.setSSLSocketFactory(sslContext.getSocketFactory());

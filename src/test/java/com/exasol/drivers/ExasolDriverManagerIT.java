@@ -14,6 +14,7 @@ import java.sql.*;
 import java.util.List;
 import java.util.UUID;
 
+import org.apache.derby.shared.common.info.ProductVersionHolder;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -59,13 +60,15 @@ class ExasolDriverManagerIT {
         final String hostIP = EXASOL.getHostIp();
         try (LocalDerbyServer derby = LocalDerbyServer.start(derbyTempDir, hostIP)) {
             final Driver derbyDriver = derby.getDriver();
-            final Path driverPath = getPathToDriverJarFile(derbyDriver);
+            final Path driverPath = jarPath(derbyDriver.getClass());
+            final Path sharedPath = jarPath(ProductVersionHolder.class);
             final ExasolDriverManager exasolDriverManager = EXASOL.getDriverManager();
-            final DatabaseDriver driver = JdbcDriver.builder(derby.getDriverName()) //
-                    .prefix("jdbc:derby:") //
-                    .sourceFile(driverPath) //
-                    .mainClass(derbyDriver.getClass().getCanonicalName()) //
-                    .enableSecurityManager(false) //
+            final DatabaseDriver driver = JdbcDriver.builder(derby.getDriverName())
+                    .prefix("jdbc:derby:")
+                    .sourceFile(driverPath)
+                    .additionalSourceFile(sharedPath)
+                    .mainClass(derbyDriver.getClass().getCanonicalName())
+                    .enableSecurityManager(false)
                     .build();
             exasolDriverManager.install(driver);
             final String expectedContent = "from Derby";
@@ -82,8 +85,8 @@ class ExasolDriverManagerIT {
         }
     }
 
-    private static Path getPathToDriverJarFile(final Driver driver) {
-        return Path.of(driver.getClass().getProtectionDomain().getCodeSource().getLocation().getFile());
+    private static Path jarPath(final Class<?> type) throws Exception {
+        return Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI());
     }
 
     private void prepareDerbyInMemoryTableWithContent(final LocalDerbyServer derby, final String content)

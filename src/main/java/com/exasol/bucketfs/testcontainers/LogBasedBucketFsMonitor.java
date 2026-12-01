@@ -66,6 +66,8 @@ public class LogBasedBucketFsMonitor implements BucketFsMonitor {
     }
 
     /**
+     * Create a state retriever using the configured filter strategy.
+     *
      * @return {@link StateRetriever} using the filter strategy of this {@link LogBasedBucketFsMonitor}.
      */
     public StateRetriever createStateRetriever() {

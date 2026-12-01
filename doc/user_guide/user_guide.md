@@ -167,6 +167,12 @@ The no-argument constructor uses `exasol/nano:latest`. You can provide another i
 new ExasolNanoContainer("exasol/nano:latest");
 ```
 
+The container defaults to a 2 GiB memory limit. This gives Nano a visible memory budget even when the host hides part of the cgroup hierarchy. To override the limit, configure it before starting the container:
+
+```java
+container.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(3L * 1024 * 1024 * 1024));
+```
+
 The Nano container currently **does not** support the following APIs from `ExasolContainer`:
 
 * Container reuse and automatic database cleanup
@@ -556,6 +562,20 @@ The builder parameter gets the name under which the driver is registered in Exas
 You also need to provide the prefix for the JDBC URL, and the main class of the driver that serves as entry point.
 
 The source file is optional. If you provide one, the ETC will install the driver for you. If not the file needs to be present in BucketFS before you use it.
+
+If the driver requires multiple JARs, specify the main JAR with `sourceFile` and add each dependency with `additionalSourceFile`:
+
+```java
+final DatabaseDriver driver = JdbcDriver.builder("DERBY")
+        .prefix("jdbc:derby:")
+        .sourceFile(Path.of("derbyclient.jar"))
+        .additionalSourceFile(Path.of("derbyshared.jar"))
+        .mainClass("org.apache.derby.client.ClientAutoloadedDriver")
+        .build();
+driverManager.install(driver);
+```
+
+The driver manager uploads each JAR to BucketFS and includes it in the driver configuration. Call `additionalSourceFile` again for each additional JAR.
 
 ## EXAoperation Emulation
 

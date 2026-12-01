@@ -1,27 +1,59 @@
 package com.exasol.drivers;
 
+import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.*;
+
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The {@link JdbcDriver} represents a driver file and the related driver meta-information
  */
 public class JdbcDriver implements DatabaseDriver {
     private static final long serialVersionUID = 8538768853929154698L;
-    /** @serial */
+    /**
+     * Serialized driver name.
+     *
+     * @serial
+     */
     private final String name;
-    /** @serial */
+    /**
+     * Serialized JDBC URL prefix.
+     *
+     * @serial
+     */
     private final String prefix;
-    /** @serial */
+    /**
+     * Serialized source path.
+     *
+     * @serial
+     */
     private final String sourcePath; // String instead of Path to allow serialization
-    /** @serial */
+    /**
+     * Additional serialized source paths.
+     *
+     * @serial
+     */
+    private final ArrayList<String> additionalSourcePaths;
+    /**
+     * Serialized driver main class.
+     *
+     * @serial
+     */
     private final String mainClass;
-    /** @serial */
+    /**
+     * Serialized Security Manager setting.
+     *
+     * @serial
+     */
     private final boolean securityManagerEnabled;
 
     private JdbcDriver(final Builder builder) {
         this.name = builder.name;
         this.prefix = builder.prefix;
         this.sourcePath = builder.localPath == null ? null : builder.localPath.toString();
+        this.additionalSourcePaths = builder.additionalPaths.stream().map(Path::toString).collect(toCollection(ArrayList::new));
         this.mainClass = builder.mainClass;
         this.securityManagerEnabled = builder.securityManagerEnabled;
     }
@@ -65,6 +97,12 @@ public class JdbcDriver implements DatabaseDriver {
         return this.getSourcePath().getFileName().toString();
     }
 
+    @Override
+    public List<Path> getAdditionalSourcePaths() {
+        return this.additionalSourcePaths == null ? List.of()
+                : this.additionalSourcePaths.stream().map(Path::of).toList();
+    }
+
     /**
      * Determine if the Java Security Manager is enabled for this driver.
      *
@@ -82,12 +120,13 @@ public class JdbcDriver implements DatabaseDriver {
 
     @Override
     public String getManifest() {
-        return "DRIVERNAME=" + this.name + "\n" //
-                + "JAR=" + this.getDriverFilename() + "\n" //
-                + "DRIVERMAIN=" + this.mainClass + "\n" //
-                + "PREFIX=" + this.prefix + "\n" //
-                + "NOSECURITY=" + (this.securityManagerEnabled ? "NO" : "YES") + "\n" //
-                + "FETCHSIZE=100000\n" //
+        return "DRIVERNAME=" + this.name + "\n"
+                + "JAR=" + this.getDriverFilename() + "\n"
+                + getAdditionalSourcePaths().stream().map(path -> "JAR=" + path.getFileName() + "\n").collect(joining())
+                + "DRIVERMAIN=" + this.mainClass + "\n"
+                + "PREFIX=" + this.prefix + "\n"
+                + "NOSECURITY=" + (this.securityManagerEnabled ? "NO" : "YES") + "\n"
+                + "FETCHSIZE=100000\n"
                 + "INSERTSIZE=-1\n"; // note that the trailing newline is mandatory!
     }
 
@@ -102,6 +141,7 @@ public class JdbcDriver implements DatabaseDriver {
         private final String name;
         private String prefix;
         private Path localPath;
+        private final List<Path> additionalPaths = new ArrayList<>();
         private String mainClass;
         private boolean securityManagerEnabled = true;
 
@@ -133,6 +173,17 @@ public class JdbcDriver implements DatabaseDriver {
          */
         public Builder sourceFile(final Path sourcePath) {
             this.localPath = sourcePath;
+            return this;
+        }
+
+        /**
+         * Add another JAR required by the driver.
+         *
+         * @param sourcePath path to the additional JAR
+         * @return this builder
+         */
+        public Builder additionalSourceFile(final Path sourcePath) {
+            this.additionalPaths.add(requireNonNull(sourcePath));
             return this;
         }
 

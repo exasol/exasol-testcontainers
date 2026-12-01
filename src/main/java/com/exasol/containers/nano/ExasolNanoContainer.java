@@ -49,6 +49,9 @@ public class ExasolNanoContainer extends JdbcDatabaseContainer<ExasolNanoContain
     /** Default shared memory size for Exasol Nano */
     static final long EXASOL_NANO_SHARED_MEMORY_SIZE = 1024L * 1024L * 1024L;
 
+    /** Default container memory limit for Exasol Nano. */
+    public static final long DEFAULT_MEMORY_LIMIT = 2L * 1024 * 1024 * 1024;
+
     static final Duration CONNECTION_TEST_RETRY_INTERVAL = Duration.ofMillis(500L);
 
     private static final String USERNAME = DEFAULT_ADMIN_USER;
@@ -69,11 +72,13 @@ public class ExasolNanoContainer extends JdbcDatabaseContainer<ExasolNanoContain
      *
      * @param dockerImageName name of the Docker image from which the container is created
      */
+    @SuppressWarnings("this-escape") // Testcontainers configuration is applied during construction.
     public ExasolNanoContainer(final String dockerImageName) {
         super(DockerImageName.parse(dockerImageName));
         addExposedPorts(EXASOL_NANO_SQL_PORT, EXASOL_NANO_WEB_UI_PORT);
         withConnectTimeoutSeconds((int) STARTUP_WAIT_TIMEOUT.toSeconds());
         withSharedMemorySize(EXASOL_NANO_SHARED_MEMORY_SIZE);
+        withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(DEFAULT_MEMORY_LIMIT));
         this.logExtractor = new CertificateFingerprintExtractor(this::getLogs);
     }
 

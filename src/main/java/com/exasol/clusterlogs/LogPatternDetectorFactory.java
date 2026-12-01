@@ -43,6 +43,8 @@ public class LogPatternDetectorFactory {
     }
 
     /**
+     * Create a retriever that counts lines in matching log files.
+     *
      * @param logPath        path in which to look for logs
      * @param logNamePattern pattern for log names
      * @return {@link LineCountRetriever} able to count the number of lines of the log file with given {@code logPath}
@@ -72,6 +74,8 @@ public class LogPatternDetectorFactory {
     }
 
     /**
+     * Get the log pattern provider for the container image.
+     *
      * @return {@link LogPatternProvider} depending on major version of current docker image
      */
     public LogPatternProvider getLogPatternProvider() {

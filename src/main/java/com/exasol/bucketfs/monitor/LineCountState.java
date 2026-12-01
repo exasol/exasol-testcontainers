@@ -10,6 +10,8 @@ public class LineCountState implements BucketFsMonitor.State {
     private final long lineNumber;
 
     /**
+     * Create a state with the current log line number.
+     *
      * @param line current line number in log file.
      */
     public LineCountState(final long line) {
@@ -30,6 +32,8 @@ public class LineCountState implements BucketFsMonitor.State {
     }
 
     /**
+     * Get the current log line number.
+     *
      * @return line number representing the current state
      */
     public long getLineNumber() {

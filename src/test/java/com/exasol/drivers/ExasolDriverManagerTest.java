@@ -6,6 +6,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,6 +25,19 @@ import com.exasol.bucketfs.*;
 @Tag("fast")
 @ExtendWith(MockitoExtension.class)
 class ExasolDriverManagerTest {
+
+    @Test
+    void installsAdditionalJarAndIncludesItInManifest(@Mock final Bucket bucket) {
+        final Path client = Path.of("client.jar");
+        final Path shared = Path.of("shared.jar");
+        final JdbcDriver driver = JdbcDriver.builder("Derby").prefix("jdbc:derby:")
+                .mainClass("org.example.Driver").sourceFile(client).additionalSourceFile(shared).build();
+        new ExasolDriverManager(bucket).install(driver);
+        assertAll(() -> verify(bucket).uploadFile(client, DEFAULT_JDBC_DRIVER_PATH_IN_BUCKET + "/client.jar"),
+                () -> verify(bucket).uploadFile(shared, DEFAULT_JDBC_DRIVER_PATH_IN_BUCKET + "/shared.jar"),
+                () -> assertThat(driver.getManifest(), containsString("JAR=client.jar\nJAR=shared.jar\n")));
+    }
+
     // [utest->dsn~installing-a-jdbc-driver-from-host-filesystem~1]
     @Test
     void testInstallDriver(@Mock final Bucket bucketMock) {
@@ -73,7 +87,7 @@ class ExasolDriverManagerTest {
         when(driverMock.getSourcePath()).thenReturn(localPath);
         when(driverMock.getFileName()).thenReturn(fileName);
         final ExasolDriverManager driverManager = new ExasolDriverManager(bucketMock);
-        Mockito.doThrow(exception).when(bucketMock).uploadFile(ArgumentMatchers.any(), ArgumentMatchers.anyString());
+        doThrow(exception).when(bucketMock).uploadFile(ArgumentMatchers.any(), ArgumentMatchers.anyString());
         assertThrows(DriverManagerException.class, () -> driverManager.install(driverMock));
     }
 

@@ -18,6 +18,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
     private static final Logger LOGGER = LoggerFactory.getLogger(TestcontainerBucketFactory.class);
 
     /**
+     * Create a builder for a BucketFS bucket factory.
+     *
      * @return Builder to create new instances of {@link TestcontainerBucketFactory}
      */
     public static Builder builder() {
@@ -97,7 +99,14 @@ public final class TestcontainerBucketFactory implements BucketFactory {
     public static class Builder {
         private final TestcontainerBucketFactory factory = new TestcontainerBucketFactory();
 
+        /** Create a builder with default settings. */
+        public Builder() {
+            // Empty constructor required to add JavaDoc comment
+        }
+
         /**
+         * Set the host name or address used to connect to BucketFS.
+         *
          * @param value host name or IP address of the the BucketFS service
          * @return this for fluent programming
          */
@@ -107,6 +116,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
         }
 
         /**
+         * Set the Exasol cluster configuration.
+         *
          * @param value configuration of the Exasol Cluster
          * @return this for fluent programming
          */
@@ -116,6 +127,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
         }
 
         /**
+         * Set the mapping from container ports to exposed host ports.
+         *
          * @param value mapping of container internal to exposed port numbers
          * @return this for fluent programming
          */
@@ -125,6 +138,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
         }
 
         /**
+         * Set the factory used to create log pattern detectors.
+         *
          * @param value log entry pattern detector factory
          * @return this for fluent programming
          */
@@ -134,6 +149,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
         }
 
         /**
+         * Set the strategy used to filter log entries.
+         *
          * @param value filter strategy to be used to reject irrelevant log entries
          * @return this for fluent programming
          */
@@ -143,6 +160,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
         }
 
         /**
+         * Set the TLS certificate used for BucketFS connections.
+         *
          * @param certificate TLS certificate for connecting to the BucketFS service
          * @return this for fluent programming
          */
@@ -152,6 +171,8 @@ public final class TestcontainerBucketFactory implements BucketFactory {
         }
 
         /**
+         * Build the configured BucketFS bucket factory.
+         *
          * @return new instance of {@link TestcontainerBucketFactory}
          */
         public TestcontainerBucketFactory build() {

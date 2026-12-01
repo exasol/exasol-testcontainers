@@ -10,6 +10,11 @@ import com.exasol.bucketfs.monitor.BucketFsMonitor.StateRetriever;
  * happened at an earlier point in time.
  */
 public class TimestampRetriever implements StateRetriever {
+    /** Create a retriever that captures the current time as its initial state. */
+    public TimestampRetriever() {
+        // Empty constructor required to add JavaDoc comment
+    }
+
     @Override
     public State getState() {
         return TimestampState.lowResolution(Instant.now());

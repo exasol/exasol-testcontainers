@@ -20,6 +20,8 @@ public class Retry<T extends Exception> {
     private Instant start;
 
     /**
+     * Create a retry helper for the specified exception type and timeout.
+     *
      * @param exceptionClass rate exceptions of this class as failed runs and retry execution until timeout is reached.
      * @param timeout        max. duration until execution must succeed without any exception.
      */
@@ -30,6 +32,8 @@ public class Retry<T extends Exception> {
     }
 
     /**
+     * Execute a runnable until it succeeds or the timeout expires.
+     *
      * @param runnable execute this runnable until either timeout or execution succeeds without exception of specified
      *                 class. If the execution throws an exception of a different class then simply forward this
      *                 exception.
@@ -65,6 +69,8 @@ public class Retry<T extends Exception> {
     }
 
     /**
+     * Callback that may fail with a checked exception.
+     *
      * @param <E> class of exceptions that are expected allowing further retries until timeout has reached
      */
     @FunctionalInterface

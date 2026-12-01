@@ -6,6 +6,8 @@ package com.exasol.bucketfs.testcontainers;
 public interface LogPatternProvider {
 
     /**
+     * Create a pattern that identifies log entries for a BucketFS path.
+     *
      * @param pathInBucket path to an object in BucketFS
      * @return pattern to identify log entries in BucketFS related to this pathInBucket
      */

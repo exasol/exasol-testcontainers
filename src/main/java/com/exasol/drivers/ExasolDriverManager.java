@@ -1,6 +1,7 @@
 package com.exasol.drivers;
 
 import java.io.FileNotFoundException;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
@@ -65,6 +66,9 @@ public class ExasolDriverManager {
             final String pathInBucket = DEFAULT_JDBC_DRIVER_PATH_IN_BUCKET + BucketConstants.PATH_SEPARATOR
                     + driver.getFileName();
             this.bucket.uploadFile(driver.getSourcePath(), pathInBucket);
+            for (final Path path : driver.getAdditionalSourcePaths()) {
+                this.bucket.uploadFile(path, DEFAULT_JDBC_DRIVER_PATH_IN_BUCKET + BucketConstants.PATH_SEPARATOR + path.getFileName());
+            }
         } catch (final FileNotFoundException exception) {
             throw new DriverManagerException("Driver file not found.", driver, exception);
         } catch (final BucketAccessException | TimeoutException exception) {

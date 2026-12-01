@@ -2,6 +2,7 @@ package com.exasol.drivers;
 
 import java.io.Serializable;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Common interface for all database Drivers
@@ -34,6 +35,15 @@ public interface DatabaseDriver extends Serializable {
      * @return file name
      */
     public String getFileName();
+
+    /**
+     * Get additional driver files to upload.
+     *
+     * @return additional source paths
+     */
+    default List<Path> getAdditionalSourcePaths() {
+        return List.of();
+    }
 
     /**
      * Get the driver's Exasol-specific manifest.

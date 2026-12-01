@@ -44,6 +44,8 @@ public class Ssh {
     }
 
     /**
+     * Set the character set used to read command output.
+     *
      * @param charset character set to use for following commands.
      * @return this for fluent programming
      */
@@ -113,6 +115,8 @@ public class Ssh {
     }
 
     /**
+     * Get the character set used for remote commands.
+     *
      * @return character set currently used for all remote commands
      */
     public Charset getCharset() {
