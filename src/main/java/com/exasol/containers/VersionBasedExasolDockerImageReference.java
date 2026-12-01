@@ -29,20 +29,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
     private final String suffix;
     private final String suffixSeparator;
 
-    /**
-     * Create a docker image reference from a fully specified version.
-     *
-     * @param major               major database version
-     * @param minor               minor database version
-     * @param fix                 fix version (aka. "patch level")
-     * @param prefix              prefix (like "prerelease")
-     * @param suffixSeparator     separator between version and suffix
-     * @param suffix              suffix like "RC1" or "beta"
-     * @param dockerImageRevision revision number of the docker image
-     * @deprecated Use {@link #builder()}.
-     */
-    @Deprecated(forRemoval = true)
-    public VersionBasedExasolDockerImageReference(final int major, final int minor, final int fix, final String prefix,
+    private VersionBasedExasolDockerImageReference(final int major, final int minor, final int fix, final String prefix,
             final String suffixSeparator, final String suffix, final int dockerImageRevision) {
         this(builder().major(major).minor(minor).fix(fix).prefix(prefix).suffixSeparator(suffixSeparator).suffix(suffix)
                 .dockerImageRevision(dockerImageRevision));
@@ -173,7 +160,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set docker image ID, default: {@code exasol/docker-db}.
-         * 
+         *
          * @param dockerImageId docker image ID
          * @return self
          */
@@ -184,7 +171,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set major database version.
-         * 
+         *
          * @param major major database version
          * @return self
          */
@@ -195,7 +182,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set minor database version.
-         * 
+         *
          * @param minor minor database version
          * @return self
          */
@@ -206,7 +193,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set fix version (aka. "patch level").
-         * 
+         *
          * @param fix fix version
          * @return self
          */
@@ -217,7 +204,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set revision number of the docker image.
-         * 
+         *
          * @param dockerImageRevision revision number of the docker image
          * @return self
          */
@@ -228,7 +215,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set prefix (like "prerelease").
-         * 
+         *
          * @param prefix prefix
          * @return self
          */
@@ -239,7 +226,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set suffix like "RC1" or "beta".
-         * 
+         *
          * @param suffix suffix
          * @return self
          */
@@ -250,7 +237,7 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
 
         /**
          * Set separator between version and suffix.
-         * 
+         *
          * @param suffixSeparator separator between version and suffix
          * @return self
          */

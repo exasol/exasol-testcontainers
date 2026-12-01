@@ -43,15 +43,12 @@ import com.exasol.containers.status.ContainerStatus;
 import com.exasol.containers.status.ContainerStatusCache;
 import com.exasol.containers.tls.CertificateProvider;
 import com.exasol.containers.wait.strategy.BucketFsWaitStrategy;
-import com.exasol.containers.workarounds.*;
 import com.exasol.database.DatabaseService;
 import com.exasol.database.DatabaseServiceFactory;
 import com.exasol.dbcleaner.ExasolDatabaseCleaner;
 import com.exasol.drivers.ExasolDriverManager;
 import com.exasol.errorreporting.ExaError;
 import com.exasol.exaconf.ConfigurationParser;
-import com.exasol.exaoperation.ExaOperation;
-import com.exasol.exaoperation.ExaOperationEmulator;
 import com.exasol.support.SupportInformationRetriever;
 import com.github.dockerjava.api.command.InspectContainerResponse;
 import com.github.dockerjava.api.command.InspectContainerResponse.ContainerState;
@@ -69,7 +66,7 @@ import com.jcraft.jsch.JSchException;
  */
 // [external->dsn~testcontainer-framework-controls-docker-image-download~1]
 // [impl->dsn~exasol-container-controls-docker-container~1]
-@SuppressWarnings({ "squid:S2160", "deprecation" }) // Preserve legacy APIs; superclass does not override equals/hashCode.
+@SuppressWarnings({ "squid:S2160" }) // Preserve legacy APIs; superclass does not override equals/hashCode.
 public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseContainer<T> {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExasolContainer.class);
     private static final long CONNECTION_TEST_RETRY_INTERVAL_MILLISECONDS = 500L;
@@ -80,7 +77,6 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     private String password = ExasolContainerConstants.DEFAULT_SYS_USER_PASSWORD;
     private final LogPatternDetectorFactory detectorFactory;
     private Set<ExasolService> requiredServices = Set.of(ExasolService.values());
-    private final ExaOperation exaOperation;
     private final CertificateProvider certificateProvider;
     private TimeZone timeZone;
     private boolean reused = false;
@@ -132,15 +128,13 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         super(DockerImageName.parse(dockerImageReference.toString()));
         this.dockerImageReference = dockerImageReference;
         this.detectorFactory = new LogPatternDetectorFactory(this);
-        this.exaOperation = new ExaOperationEmulator(this);
         final ContainerFileOperations containerFileOperations = new ContainerFileOperations(this);
         this.certificateProvider = new CertificateProvider(this::getOptionalClusterConfiguration,
                 containerFileOperations);
         try {
-            addExposedPorts(getDefaultInternalDatabasePort());
-            addExposedPorts(getDefaultInternalBucketfsPort());
-            addExposedPorts(getDefaultInternalRpcPort());
-            addExposedPorts(SSH_PORT);
+            final int databasePort = getDefaultInternalDatabasePort();
+            final int bucketfsPort = getDefaultInternalBucketfsPort();
+            addExposedPorts(databasePort, bucketfsPort, getDefaultInternalRpcPort(), SSH_PORT);
         } catch (final PortDetectionException exception) {
             LOGGER.warn("Failed to detect internal ports.", exception);
             this.portAutodetectFailed = true;
@@ -573,24 +567,9 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     @Override
     protected void containerIsStarted(final InspectContainerResponse containerInfo, final boolean reused) {
         super.containerIsStarted(containerInfo, reused);
-        applyWorkarounds();
         cleanUpDatabaseIfNecessary();
         installSlcIfNecessary();
         cacheContainerStatus();
-    }
-
-    private void applyWorkarounds() {
-        final LogRotationWorkaround logRotationWorkaround = new LogRotationWorkaround(this);
-        try {
-            final Set<String> previouslyAppliedWorkarounds = this.status.getAppliedWorkarounds();
-            final WorkaroundManager manager = WorkaroundManager.create(previouslyAppliedWorkarounds,
-                    logRotationWorkaround);
-            final Set<String> appliedWorkaroundNames = manager.applyWorkarounds().stream().map(Workaround::getName)
-                    .collect(Collectors.toUnmodifiableSet());
-            this.status.addAllAppliedWorkarounds(appliedWorkaroundNames);
-        } catch (final WorkaroundException exception) {
-            throw new ExasolContainerInitializationException("Failed to apply necessary workarounds", exception);
-        }
     }
 
     private void cleanUpDatabaseIfNecessary() {
@@ -808,17 +787,6 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     }
 
     /**
-     * Get a control object for EXAoperation.
-     *
-     * @return EXAoperation control object.
-     * @deprecated EXAoperation emulation targets unsupported database versions.
-     */
-    @Deprecated
-    public ExaOperation getExaOperation() {
-        return this.exaOperation;
-    }
-
-    /**
      * Get the time zone.
      *
      * @return time zone
@@ -878,9 +846,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
                 && this.dockerImageReference.hasFix()) {
             return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
         } else {
-            throw new UnsupportedOperationException(
-                    "Could not detect internal BucketFS port for custom image '" + this.dockerImageReference + "'. " //
-                            + "Please specify the port explicitly using withExposedPorts().");
+            throw new PortDetectionException("BucketFS");
         }
     }
 

@@ -24,11 +24,12 @@ class SupportedImageBehaviorTest {
     }
 
     @Test
-    void unknownImageRetainsPortDetectionAndReuseFallbacks() {
+    void unknownImageRequiresExplicitBucketfsPortAndAllowsReuse() {
         try (final ExasolContainer<?> container = new ExasolContainer<>("unknown-image", false)) {
-            assertThrows(PortDetectionException.class, container::getDefaultInternalDatabasePort);
-            assertThrows(UnsupportedOperationException.class, container::getDefaultInternalBucketfsPort);
-            assertThat(container.withReuse(true).isShouldBeReused(), is(false));
+            assertThat(container.getDefaultInternalDatabasePort(), equalTo(DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE));
+            assertThrows(PortDetectionException.class, container::getDefaultInternalBucketfsPort);
+            assertThat(container.getExposedPorts(), empty());
+            assertThat(container.withReuse(true).isShouldBeReused(), is(true));
         }
     }
 
