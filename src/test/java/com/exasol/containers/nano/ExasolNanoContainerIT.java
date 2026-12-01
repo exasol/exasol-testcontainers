@@ -27,11 +27,8 @@ class ExasolNanoContainerIT {
             container.start();
 
             assertAll(
-                    () -> assertThat(container.getDockerClient().inspectContainerCmd(container.getContainerId()).exec()
-                            .getHostConfig().getMemory(),
-                            equalTo(customMemoryLimit == 0
-                                    ? ExasolNanoContainer.DEFAULT_MEMORY_LIMIT
-                                    : customMemoryLimit)),
+                    () -> assertThat(container.getDockerClient().inspectContainerCmd(container.getContainerId()).exec().getHostConfig().getMemory(),
+                            equalTo(customMemoryLimit == 0 ? ExasolNanoContainer.DEFAULT_MEMORY_LIMIT : customMemoryLimit)),
                     () -> assertThat(container.getMappedPort(EXASOL_NANO_WEB_UI_PORT), greaterThan(0)),
                     () -> verifyDefaultConnection(container),
                     () -> verifyDefaultConnectionWithArg(container));

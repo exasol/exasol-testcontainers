@@ -67,8 +67,7 @@ public class ExasolDriverManager {
                     + driver.getFileName();
             this.bucket.uploadFile(driver.getSourcePath(), pathInBucket);
             for (final Path path : driver.getAdditionalSourcePaths()) {
-                this.bucket.uploadFile(path, DEFAULT_JDBC_DRIVER_PATH_IN_BUCKET + BucketConstants.PATH_SEPARATOR
-                        + path.getFileName());
+                this.bucket.uploadFile(path, DEFAULT_JDBC_DRIVER_PATH_IN_BUCKET + BucketConstants.PATH_SEPARATOR + path.getFileName());
             }
         } catch (final FileNotFoundException exception) {
             throw new DriverManagerException("Driver file not found.", driver, exception);
