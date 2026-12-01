@@ -143,7 +143,7 @@ class TlsConnectionIT {
 
     private HttpsURLConnection prepareHttpsURLConnection(final SSLContext sslContext,
             final HostnameVerifier hostnameVerifier) throws IOException {
-        final URL url = new URL(CONTAINER.getRpcUrl());
+        final URL url = URI.create(CONTAINER.getRpcUrl()).toURL();
         final HttpsURLConnection connection = (HttpsURLConnection) url.openConnection();
         if (sslContext != null) {
             connection.setSSLSocketFactory(sslContext.getSocketFactory());
