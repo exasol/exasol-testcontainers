@@ -1,4 +1,4 @@
-# Test Containers for Exasol on Docker 9.0.0, released 2026-12-01
+# Test Containers for Exasol on Docker 9.0.0, released 2026-12-??
 
 Code name: Fix vulnerabilities
 
