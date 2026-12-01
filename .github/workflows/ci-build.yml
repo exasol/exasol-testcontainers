@@ -31,13 +31,12 @@ jobs:
       fail-fast: false
       matrix:
         exasol_db_version: [
-          "2026.1.1",
-          "2025.1.16",
-          "8.29.13"
+          "2026.1.2",
+          "2025.1.17"
         ]
         
     env:
-      DEFAULT_EXASOL_DB_VERSION: "2026.1.1"
+      DEFAULT_EXASOL_DB_VERSION: "2026.1.2"
     steps:
       - name: Free Disk Space
         id: free-disk-space
