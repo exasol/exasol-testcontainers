@@ -2,6 +2,7 @@ package com.exasol.containers.slc;
 
 import java.io.Serializable;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -93,8 +94,8 @@ public final class ScriptLanguageContainer implements Serializable {
 
     private static URL parseUrl(final String url) {
         try {
-            return new URL(url);
-        } catch (final MalformedURLException exception) {
+            return URI.create(url).toURL();
+        } catch (final MalformedURLException | IllegalArgumentException exception) {
             throw new IllegalArgumentException(
                     ExaError.messageBuilder("E-ETC-36").message("Invalid SLC URL: {{url}}", url).toString(), exception);
         }

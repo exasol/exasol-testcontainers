@@ -69,6 +69,7 @@ public class ExasolNanoContainer extends JdbcDatabaseContainer<ExasolNanoContain
      *
      * @param dockerImageName name of the Docker image from which the container is created
      */
+    @SuppressWarnings("this-escape") // Testcontainers configuration is applied during construction.
     public ExasolNanoContainer(final String dockerImageName) {
         super(DockerImageName.parse(dockerImageName));
         addExposedPorts(EXASOL_NANO_SQL_PORT, EXASOL_NANO_WEB_UI_PORT);

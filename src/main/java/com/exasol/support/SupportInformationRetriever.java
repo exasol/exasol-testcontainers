@@ -39,6 +39,7 @@ public class SupportInformationRetriever {
      *
      * @param container container from which to extract the support information
      */
+    @SuppressWarnings("this-escape") // Constructor initializes settings through this class's private helper.
     public SupportInformationRetriever(final Container<? extends Container<?>> container) {
         this.container = container;
         final String monitoredExitPropertyValue = System.getProperty(MONITORED_EXIT_PROPERTY);

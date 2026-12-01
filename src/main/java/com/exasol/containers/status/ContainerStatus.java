@@ -14,11 +14,11 @@ public final class ContainerStatus implements Serializable {
     /** @serial */
     private final String containerId;
     /** @serial */
-    private final Map<ExasolService, ServiceStatus> serviceStatuses = new EnumMap<>(ExasolService.class);
+    private final EnumMap<ExasolService, ServiceStatus> serviceStatuses = new EnumMap<>(ExasolService.class);
     /** @serial */
-    private final Set<String> appliedWorkarounds = new HashSet<>();
+    private final HashSet<String> appliedWorkarounds = new HashSet<>();
     /** @serial */
-    private final Set<ScriptLanguageContainer> installedSlcs = new HashSet<>();
+    private final HashSet<ScriptLanguageContainer> installedSlcs = new HashSet<>();
 
     private ContainerStatus(final String containerId) {
         this.containerId = containerId;
