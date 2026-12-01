@@ -22,6 +22,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Set the identity provider for this session.
+     *
      * @param value identity provider to use for the session
      * @return instance of this for fluent programming
      */
@@ -31,6 +33,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Set the user name for this session.
+     *
      * @param value user to be used by the session
      * @return instance of this for fluent programming
      */
@@ -40,6 +44,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Set the host for this session.
+     *
      * @param value host to be used by the session
      * @return instance of this for fluent programming
      */
@@ -49,6 +55,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Set the port for this session.
+     *
      * @param value port to be used by the session
      * @return instance of this for fluent programming
      */
@@ -70,6 +78,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Build and connect an SSH session.
+     *
      * @return new instance of SSH {@link Session}
      * @throws SshException if session creation fails
      */
@@ -86,6 +96,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Get the user name configured for this session.
+     *
      * @return user added to this {@link SessionBuilder}
      */
     public String getUser() {
@@ -93,6 +105,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Get the host configured for this session.
+     *
      * @return host added to this {@link SessionBuilder}
      */
     public String getHost() {
@@ -100,6 +114,8 @@ public class SessionBuilder {
     }
 
     /**
+     * Get the port configured for this session.
+     *
      * @return port added to this {@link SessionBuilder}
      */
     public int getPort() {

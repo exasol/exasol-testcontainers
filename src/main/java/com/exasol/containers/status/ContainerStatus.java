@@ -11,13 +11,25 @@ import com.exasol.containers.slc.ScriptLanguageContainer;
  */
 public final class ContainerStatus implements Serializable {
     private static final long serialVersionUID = 8005816552446840053L;
-    /** @serial */
+    /**
+     * Serialized container identifier.
+     * @serial
+     */
     private final String containerId;
-    /** @serial */
+    /**
+     * Serialized service states.
+     * @serial
+     */
     private final EnumMap<ExasolService, ServiceStatus> serviceStatuses = new EnumMap<>(ExasolService.class);
-    /** @serial */
+    /**
+     * Serialized applied workarounds.
+     * @serial
+     */
     private final HashSet<String> appliedWorkarounds = new HashSet<>();
-    /** @serial */
+    /**
+     * Serialized installed SLCs.
+     * @serial
+     */
     private final HashSet<ScriptLanguageContainer> installedSlcs = new HashSet<>();
 
     private ContainerStatus(final String containerId) {

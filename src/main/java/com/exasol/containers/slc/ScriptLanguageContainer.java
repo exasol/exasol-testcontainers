@@ -16,17 +16,35 @@ import com.exasol.errorreporting.ExaError;
  */
 public final class ScriptLanguageContainer implements Serializable {
     private static final long serialVersionUID = -3295522116885302191L;
-    /** @serial */
+    /**
+     * Serialized language setting.
+     * @serial
+     */
     private final Language language;
-    /** @serial */
+    /**
+     * Serialized alias.
+     * @serial
+     */
     private final String alias;
-    /** @serial */
+    /**
+     * Serialized UDF entry point.
+     * @serial
+     */
     private final String udfEntryPoint;
-    /** @serial We use type String instead of Path, because Path is not serializable. */
+    /**
+     * Serialized local file path; stored as a string because {@link Path} is not serializable.
+     * @serial
+     */
     private final String localFile;
-    /** @serial */
+    /**
+     * Serialized URL.
+     * @serial
+     */
     private final String url;
-    /** @serial */
+    /**
+     * Serialized checksum.
+     * @serial
+     */
     private final String sha512sum;
 
     private ScriptLanguageContainer(final Builder builder) {
@@ -48,6 +66,8 @@ public final class ScriptLanguageContainer implements Serializable {
     }
 
     /**
+     * Get the language used by this SLC.
+     *
      * @return the UDF language of the SLC
      */
     public Language getLanguage() {
@@ -55,6 +75,8 @@ public final class ScriptLanguageContainer implements Serializable {
     }
 
     /**
+     * Get the alias of this SLC.
+     *
      * @return the alias of the SLC
      */
     public String getAlias() {
@@ -65,6 +87,8 @@ public final class ScriptLanguageContainer implements Serializable {
     }
 
     /**
+     * Get the UDF entry point of this SLC.
+     *
      * @return the path of the UDF entry point
      */
     public String getUdfEntryPoint() {

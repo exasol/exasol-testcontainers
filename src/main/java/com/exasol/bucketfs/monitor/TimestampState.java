@@ -56,6 +56,8 @@ public class TimestampState implements BucketFsMonitor.State {
     }
 
     /**
+     * Get the instant represented by this state.
+     *
      * @return instant of time defining the current state.
      */
     public Instant getTime() {

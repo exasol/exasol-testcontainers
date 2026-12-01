@@ -24,6 +24,8 @@ import com.exasol.containers.ssh.SshException;
 public class LogPatternDetector {
 
     /**
+     * Create a builder for a log pattern detector.
+     *
      * @return builder to build a new instance of {@link LogPatternDetector}.
      */
     public static Builder builder() {

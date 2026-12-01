@@ -9,6 +9,8 @@ import com.jcraft.jsch.JSchException;
 public interface IdentityProvider {
 
     /**
+     * Create a builder for an identity provider.
+     *
      * @return builder for {@link Builder}
      */
     public static Builder builder() {
@@ -16,6 +18,8 @@ public interface IdentityProvider {
     }
 
     /**
+     * Create an identity provider that loads a private key from a file.
+     *
      * @param path path to file containing private key
      * @return IdentityProvider using private key from the specified file
      */
@@ -40,7 +44,13 @@ public interface IdentityProvider {
         private byte[] publicKey;
         private byte[] passPhrase = null;
 
+        /** Create a builder for an SSH identity. */
+        public Builder() {
+        }
+
         /**
+         * Set the identity name for the SSH session.
+         *
          * @param value identity to be used by the session
          * @return instance of this for fluent programming
          */
@@ -50,6 +60,8 @@ public interface IdentityProvider {
         }
 
         /**
+         * Set the public key for the SSH session.
+         *
          * @param value public key to be used by the session
          * @return instance of this for fluent programming
          */
@@ -59,6 +71,8 @@ public interface IdentityProvider {
         }
 
         /**
+         * Set the private key for the SSH session.
+         *
          * @param value private key to be used by the session
          * @return instance of this for fluent programming
          */
@@ -68,6 +82,8 @@ public interface IdentityProvider {
         }
 
         /**
+         * Set the passphrase for the SSH identity.
+         *
          * @param value passphrase to be used by the session
          * @return instance of this for fluent programming
          */
@@ -77,6 +93,8 @@ public interface IdentityProvider {
         }
 
         /**
+         * Build the SSH identity provider.
+         *
          * @return new instance of {@link IdentityProvider}
          */
         public IdentityProvider build() {

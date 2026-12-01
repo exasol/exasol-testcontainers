@@ -7,15 +7,30 @@ import java.nio.file.Path;
  */
 public class JdbcDriver implements DatabaseDriver {
     private static final long serialVersionUID = 8538768853929154698L;
-    /** @serial */
+    /**
+     * Serialized driver name.
+     * @serial
+     */
     private final String name;
-    /** @serial */
+    /**
+     * Serialized JDBC URL prefix.
+     * @serial
+     */
     private final String prefix;
-    /** @serial */
+    /**
+     * Serialized source path.
+     * @serial
+     */
     private final String sourcePath; // String instead of Path to allow serialization
-    /** @serial */
+    /**
+     * Serialized driver main class.
+     * @serial
+     */
     private final String mainClass;
-    /** @serial */
+    /**
+     * Serialized Security Manager setting.
+     * @serial
+     */
     private final boolean securityManagerEnabled;
 
     private JdbcDriver(final Builder builder) {

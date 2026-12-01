@@ -16,6 +16,8 @@ public class SshException extends RuntimeException {
     }
 
     /**
+     * Create an SSH exception with a message and cause.
+     *
      * @param message message
      * @param cause   exception causing the current instance of {@link SshException}
      */

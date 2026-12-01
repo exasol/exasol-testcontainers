@@ -11,6 +11,8 @@ public class SshConnection implements AutoCloseable {
     private final Channel channel;
 
     /**
+     * Create and connect an SSH channel.
+     *
      * @param channel SSH channel to connect
      * @throws JSchException if connect fails
      */
@@ -25,6 +27,8 @@ public class SshConnection implements AutoCloseable {
     }
 
     /**
+     * Get the SSH channel for this connection.
+     *
      * @return channel used by current {@link SshConnection}
      */
     public Channel channel() {

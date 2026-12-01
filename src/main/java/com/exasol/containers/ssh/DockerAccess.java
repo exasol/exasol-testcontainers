@@ -135,6 +135,8 @@ public final class DockerAccess {
     @FunctionalInterface
     public interface DockerProbe {
         /**
+         * Check whether a path exists in the Docker container.
+         *
          * @param path path to be checked for existence
          * @return result of probing
          */
@@ -142,6 +144,8 @@ public final class DockerAccess {
     }
 
     /**
+     * Create a builder for {@link DockerAccess}.
+     *
      * @return a builder for a new instance of {@link DockerAccess}.
      */
     public static Builder builder() {

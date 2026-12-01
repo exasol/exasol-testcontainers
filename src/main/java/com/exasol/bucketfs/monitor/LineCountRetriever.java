@@ -26,6 +26,8 @@ public class LineCountRetriever implements BucketFsMonitor.StateRetriever {
     private final String logNamePattern;
 
     /**
+     * Create a retriever that counts lines in matching log files.
+     *
      * @param container      container used to count the lines of files
      * @param logPath        path in which to look for logs
      * @param logNamePattern pattern for log names

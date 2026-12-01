@@ -7,6 +7,10 @@ import org.testcontainers.containers.JdbcDatabaseContainerProvider;
  * Factory for Exasol containers.
  */
 public class ExasolContainerProvider extends JdbcDatabaseContainerProvider {
+    /** Create a provider for Exasol containers. */
+    public ExasolContainerProvider() {
+    }
+
     /**
      * {@inheritDoc}
      */

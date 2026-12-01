@@ -15,6 +15,8 @@ import com.jcraft.jsch.*;
 public class SshKeys {
 
     /**
+     * Create a builder for an SSH key pair.
+     *
      * @return {@link Builder} for a new instance of {@link SshKeys}.
      */
     public static Builder builder() {
@@ -35,6 +37,8 @@ public class SshKeys {
     }
 
     /**
+     * Get the public key as a transferable file.
+     *
      * @return {@link Transferable} that may be copied as file to the docker container
      */
     public Transferable getPublicKeyTransferable() {
@@ -58,6 +62,8 @@ public class SshKeys {
     }
 
     /**
+     * Create an identity provider using this key pair.
+     *
      * @return new instance of {@link SessionBuilder} set up with public and private key of the current {@link SshKeys}.
      */
     public IdentityProvider getIdentityProvider() {
@@ -77,7 +83,13 @@ public class SshKeys {
         Path priv;
         Path pub;
 
+        /** Create a builder for SSH key files. */
+        public Builder() {
+        }
+
         /**
+         * Set the file containing the private key.
+         *
          * @param path file for private key
          * @return this for fluent programming
          */
@@ -87,6 +99,8 @@ public class SshKeys {
         }
 
         /**
+         * Set the file containing the public key.
+         *
          * @param path file for public key
          * @return this for fluent programming
          */
@@ -96,6 +110,8 @@ public class SshKeys {
         }
 
         /**
+         * Build an SSH key pair from the configured files.
+         *
          * @return new instance of {@link SshKeys}
          * @throws JSchException if generation of key pair failed
          * @throws IOException   if file access failed
