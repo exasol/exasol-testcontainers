@@ -352,7 +352,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         return createConnectionForUser(getUsername(), getPassword());
     }
 
-    // [impl->dsn~exasol-container-ready-criteria~3]
+    // [impl->dsn~exasol-container-ready-criteria~4]
     @Override
     protected String getTestQueryString() {
         return "SELECT 1";
@@ -384,7 +384,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param optionalServices list of optional services you require
      * @return self reference for fluent programming
      */
-    // [impl->dsn~defining-required-optional-service~1]
+    // [impl->dsn~defining-required-optional-service~2]
     public T withRequiredServices(final ExasolService... optionalServices) {
         final HashSet<ExasolService> services = new HashSet<>();
         addMandatoryServices(services);
@@ -515,7 +515,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         ContainerSynchronizationVerifier.create(ContainerTimeService.create(this)).verifyClocksInSync();
     }
 
-    // [impl->dsn~exasol-container-ready-criteria~3]
+    // [impl->dsn~exasol-container-ready-criteria~4]
     @Override
     protected void waitUntilContainerStarted() {
         try {

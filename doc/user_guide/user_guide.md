@@ -2,7 +2,7 @@
 
 The Exasol Java Testcontainer is based on the [testcontainers](https://testcontainers.org) open source project. It is intended for use in automated integration tests of Java software that uses Exasol.
 
-ETC 9.0.0 supports Exasol database releases from 2025 onward. EXAoperation emulation and the log-rotation workaround are deprecated legacy APIs for unsupported older database releases; their implementations remain available for compatibility.
+ETC 9.0.0 supports Exasol database releases from 2025 onward. EXAoperation emulation and the legacy log-rotation workaround have been removed.
 
 ## Notation Used in This Document
 
@@ -116,7 +116,7 @@ Also put all builder methods &mdash; recognizable by the prefix `with` &mdash; _
 
 ### Choosing the Version of Exasol in the Container
 
-Note: Containers using Exasol version 6.2 and below are no longer supported since exasol-testcontainers version 5.1.3.
+Use Exasol 2025 or later with ETC 9.0.0.
 
 If you use the constructor without parameters, the test container picks a fixed version for you. More precisely the following two lines are equivalent:
 
@@ -126,27 +126,20 @@ private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = n
 
 ```java
 private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>(
-        ExasolContainerConstants.EXASOL_DOCKER_IMAGE_REFERENCE);
+        ExasolContainerConstants.EXASOL_DOCKER_IMAGE_VERSION);
 ```
 
 If you need a different Exasol version for your tests, replace the value of the constructor parameter with the name of the Exasol docker container you need.
 
 You can specify a complete docker image name as in the example below
 
-    exasol/docker-db:7.2.1-d1
+    exasol/docker-db:2025.1.17
 
 Alternatively you can use the Exasol version for convenience:
 
-    7.0.12
-    7.0.11
-    7.1
+    2025.1.17
+    2026.1.2
 
-If necessary you can even pick a specific Docker image revision (though in most cases only one will exist anyway):
-
-    6.2-d1
-    6.1.14-d2
-
-If you omit the Docker image revision, it always defaults to `d1`.
 
 ### Using Exasol Nano
 
@@ -190,13 +183,13 @@ As you will learn in section ["Automatic Cluster Configuration Parsing"](#automa
 
 Unfortunately this in case of exposed ports, this mechanism kicks in too late. Ports must be exposed _before_ the container starts. And at that time the cluster configuration obviously is not available yet.
 
-That means if you use non-standard ports for your services, you must expose the ports manually using the "withExposedPorts(...)" method when you instantiate the container. Keep in mind that doing this overrides the default ports that are exposed by the container, so make sure you also include those in the "withExposedPorts(...)".
+If the image reference has no detectable version, or if you use non-standard ports for your services, you must expose the ports manually using the "withExposedPorts(...)" method when you instantiate the container. Keep in mind that doing this overrides the default ports that are exposed by the container, so make sure you also include those in the "withExposedPorts(...)".
 
 ## Overriding the Docker Image in a Build
 
 If your want to test your software against multiple versions or variants of Exasol without altering your code, you can do so by setting the `com.exasol.dockerdb.image` Java property.
 
-This property accepts all forms of image reference that the constructor of the ExasolContainer knows. Namely version numbers like `7.0.2`, or complete docker image names like `exasol/docker-db:7.0.2`.
+This property accepts all forms of image reference that the constructor of the ExasolContainer knows. For example, use a version number such as `2025.1.17` or a complete image name such as `exasol/docker-db:2025.1.17`.
 
 When you set this property, the `ExasolTestcontainer` will start the Exasol docker image that value of the property refers to instead of the one defined in the constructor call.
 
@@ -206,14 +199,13 @@ If you explicitly want to prevent overriding, you can use the constructor `Exaso
 
 ## SSH Access and Temporary Credentials
 
-For Exasol version 8 and later `docker exec` to the internals of the container is disabled. Instead, ETC uses SSH with auto-generated temporary credentials.
+When `docker exec` cannot access the container, ETC uses SSH with auto-generated temporary credentials.
 
 1. If a directory was explicitly specified with `withTemporaryCredentialsDirectory()` then ETC uses this directory.
 2. If directory `target` exists then ETC uses this directory.
 3. If directory `build` exists then ETC uses this directory.
 4. Else ETC uses directory `target`, checks if the directory exists and creates it if necessary.
 
-For Exasol versions below 8 you can ignore this feature.
 
 ## Automatic Cluster Configuration Parsing
 
@@ -448,7 +440,7 @@ Exasol ships with a utility called `exasupport`. This programs creates an archiv
 * Configuration
 * Core-dumps (if any)
 
-You can tell the ETC to create such a package, given that you are working with Exasol 7 or later.
+You can tell ETC to create such a package for a supported image with a detectable version. ETC skips support archive collection when the image reference has no detectable version.
 
 One way is to request that via the API:
 
@@ -579,115 +571,6 @@ driverManager.install(driver);
 
 The driver manager uploads each JAR to BucketFS and includes it in the driver configuration. Call `additionalSourceFile` again for each additional JAR.
 
-## EXAoperation Emulation
-
-The Exasol variant in the `docker-db` which is the basis of the Exasol test container, does not feature EXAoperation. That being said, there are situations where integration test requires a subset of EXAoperations functions.
-
-For this particular purpose the test container implementation comes with an emulation of selected EXAoperation features.
-
-### EXAoparation Plug-ins
-
-Plug-ins are one way to extend Exasol with custom functionality. Since the test containers only contain an emulation of EXAoperation, sticking to the plug-in naming and structure conventions is important.
-
-The emulation expects plug-ins to have the following structure.
-
-    Plugin.<plug-in-name>-<version>-<date>.pkg      (TAR archive)
-     |
-     '- Plugin.<plug-in-name>-<version>.tar.gz      (TAR archive)
-         |
-         '- usr
-             |
-             '- opt
-                 |
-                 '- EXAplugins
-                     |
-                     '- <plug-in-name>-<version>
-                         |
-                         '-- exaoperation-gate
-                              |
-                              '- plugin-functions
-
-Versions have the following format:
-
-    version = 1*DIGIT *("." 1*DIGIT)
-
-For example: `3.2.0`
-
-The date must be in the following format:
-
-    date = year "-" month "-" day
-
-    year = 4DIGIT
-
-    month = 2DIGIT
-
-    day = 2DIGIT
-
-Example: `2020-01-31`
-
-The file `plugin-functions` must be executable.
-
-Note that package signatures are ignored for now.
-
-### Installing and Uninstalling EXAoperation Plug-ins
-
-You can install plug-ins on an Exasol cluster via the EXAoperation emulator. The emulation takes the path of such a plug-in and lets you install it.
-
-```java
-final ExaOperation exaOperation = container.getExaOperation();
-final Plugin plugin = exaOperation.installPluginPackage(
-    Path.of( "test/resources/Plugin.FooBar-1.0.0-2020-02-02.pkg" )
-);
-```
-
-After this step, the plug-in package is installed in the file system of the Exasol cluster.
-
-`Plugin` offers a few convenience functions that wrap common function calls. Please note that support for these functions depends on the plugin in question; refer to the appropriate user manual when in doubt.
-
-Every plugin should be able to provide a usage description through the `listFunctions` call:
-```java
-final List<String> pluginFunctions = plugin.listFunctions();
-```
-
-
-### Listing Installed Plug-Ins
-
-To get a list of installed plugins, use the following call:
-
-```java
-final List<String> pluginNames = exaOperation.getPluginNames();
-```
-
-
-### Getting a Previously Installed Plug-in
-
-If you already installed a plug-in and need access to its control object, use the following method:
-
-```java
-final Plugin plugin = exaOperation.getPlugin("Foo.Bar-1.0.0");
-```
-
-### Plug-in Scripts
-
-Plug-ins contain one or more scripts. The only mandatory one is called `plugin-functions`. For other functions, naming conventions (e.g. `start` and `stop`) are established but not enforced.
-
-Call the method `functions()` to execute the `plugin-functions` script.
-
-You can call any script using the following method:
-
-```java
-plugin.runScript("my-script-name");
-```
-
-### Methods for Functions Following Established Naming Conventions
-
-The `PlugIn` class contains convenience methods for calling some of the most popular plug-in scripts:
-
-* `start()`
-* `stop()`
-* `restart()`
-* `status()`
-
 ## Tweaking
 
 ### Limiting Service Dependencies
@@ -713,6 +596,8 @@ container.withRequiredServices(ExasolService.BUCKETFS)
 ```
 
 If services depend on each other, the test container implementation automatically adds missing services. By default all services are selected.
+
+For supported images, ETC assumes the UDF language containers are already extracted and does not wait for a UDF extraction log message. It waits for BucketFS when BucketFS is required.
 
 Handle this option with care. If you explicitly list services you depend on and forget one, this will lead to unexpected behavior in your tests.
 
@@ -744,7 +629,6 @@ Then Exasol testcontainers will keep your container running after the tests and 
 Since testcontainers will not terminate the container any more you have to manually terminate it.
 You can find the container id using `docker ps` command and terminate it by running `docker rm -f <CONTAINER-ID>`.
 
-Please note that the reuse capability works reliably with Exasol version 7 and above. We disabled that option for older versions.
 
 ### Use Docker Running in a Virtual Machine
 

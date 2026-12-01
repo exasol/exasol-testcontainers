@@ -40,11 +40,11 @@ The following list gives you an overview of terms and abbreviations commonly use
 Features are the highest level requirements in this document that describe the main functionality of ETC.
 
 ### Docker-based Exasol Instance
-`feat~docker-based-exasol-instance~2`
+`feat~docker-based-exasol-instance~3`
 
 ETC provides an Exasol instance running on Docker.
 
-ETC 9.0.0 supports Exasol database releases from 2025 onward. Legacy EXAoperation emulation and log-rotation workaround APIs remain available for compatibility with existing clients, but target unsupported database versions.
+ETC 9.0.0 supports Exasol database releases from 2025 onward.
 
 Needs: req
 
@@ -83,13 +83,6 @@ ETC manages drivers for external data sources.
 
 Needs: req
 
-### EXAoperation Simulation
-`feat~exaoperation-simulation~1`
-
-ETC simulates selected functions of EXAoperation.
-
-Needs: req
-
 ## Functional Requirements
 
 In this section lists functional requirements from the user's perspective. The requirements are grouped by feature where they belong to a single feature.
@@ -107,7 +100,7 @@ Where and how to acquire the docker image necessary for a test is an infrastruct
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -117,7 +110,7 @@ Needs: dsn
 ETC lets integrators control the docker container programmatically.
 
 Covers:
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -132,7 +125,7 @@ This way the container instance is available in the test case cases automaticall
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -147,7 +140,7 @@ Reusing the container improves the productivity since integrators do not have to
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -162,7 +155,7 @@ This ensures a clean environment when running independent tests.
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -177,12 +170,12 @@ Integration tests rely on the tested services being completely initialized in or
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
 #### Defining Required Optional Services
-`req~defining-required-optional-services~1`
+`req~defining-required-optional-services~2`
 
 Integrators can decide whether or not they need one or more of the following services to be available for their tests:
 
@@ -191,11 +184,11 @@ Integrators can decide whether or not they need one or more of the following ser
 
 Rationale:
 
-In case of test that do not use UDFs or bucket objects, waiting for the container to become ready wastes unnecessary time.
+Tests that do not use BucketFS can avoid waiting for that service to become ready.
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -210,7 +203,7 @@ Matrix tests are required if integrators want to ensure backward compatibility o
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -228,7 +221,7 @@ Optional parts are indicated by square brackets.
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -243,7 +236,7 @@ This is useful for reverse socket connections, the kind of which debugging or pr
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -258,7 +251,7 @@ Temporary credentials are required in some combinations of ETC and Exasol. For e
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -284,7 +277,7 @@ This is useful in cases where single test cases should produce the standard supp
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -299,7 +292,7 @@ This is targeted at CI builds as it decouples test case definition and decision 
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -319,7 +312,7 @@ During regular tests integrators usually don't need the archive. In CI builds th
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~3`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -542,69 +535,5 @@ Uploading a driver to BucketFS and registering it requires a lot of repetitive b
 Covers:
 
 * [`feat~driver-management~1`](#driver-management)
-
-Needs: dsn
-
-### EXAoperation Simulation
-
-The Exasol test container is based on Exasol's `docker-db` which does not include EXAoperation. That being said some integration tests require a subset of the EXAoperation functions in order to be executable.
-
-#### Installing an EXAoperation Plug-in
-`req~installing-an-exaoperation-plug-in~1`
-
-ETC allows installing an EXAoperation plug-in from a plug-in package file.
-
-Rationale:
-
-If the software under test is an EXAoperation plug-in, ETC takes over the installation in the absence of EXAoperation.
-
-Covers:
-
-* [`feat~exaoperation-simulation~1`](#exaoperation-simulation)
-
-Needs: dsn
-
-#### Listing Installed EXAoperation Plug-ins
-`req~listing-installed-exaoperation-plug-ins~1`
-
-ETC allows listing the names of installed EXAoperation plug-ins.
-
-Rationale:
-
-To be resilient against minor naming changes (like version numbers), a test should be able to find a plugin based on local rules (eg. regular expressions).
-
-Covers:
-
-* [`feat~exaoperation-simulation~1`](#exaoperation-simulation)
-
-Needs: dsn
-
-#### Calling Plugin Functions
-`req~calling-exaoperation-plugin-functions~1`
-
-ETC allows calling functions of a previously installed EXAoperation plug-in.
-
-Rationale:
-
-After all, that's why we installed the plug-in in the first place: To be able to call methods and get back information on execution status.
-
-Covers:
-
-* [`feat~exaoperation-simulation~1`](#exaoperation-simulation)
-
-Needs: dsn
-
-### Workarounds
-
-Workarounds are mitigations for bugs that exist outside of ETC.
-
-#### Log Rotation Workaround
-`req~log-rotation-workaround~1`
-
-ETC mitigates the a bug present in Exasol 7.0.x and below that prevents log rotation from succeeding.
-
-Rationale:
-
-This bug causes the logs to not be rotated correctly when the Cron job starts the rotation. By default this happens after 40 minutes.
 
 Needs: dsn
