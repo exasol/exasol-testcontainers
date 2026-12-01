@@ -1,4 +1,4 @@
-# Test Containers for Exasol on Docker 9.0.0, released 2026-??-??
+# Test Containers for Exasol on Docker 9.0.0, released 2026-12-01
 
 Code name: Fix vulnerabilities
 
@@ -12,9 +12,11 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 * The default Docker-DB version was updated from 2026.1.1 to 2026.1.2.
 * Exasol version 8.29.13 is not supported any more.
 
-## Features
+## Security
 
-* ISSUE_NUMBER: description
+* #303: Fixed CVE-2026-132043 in `org.eclipse:yasson:jar:3.0.4:runtime`
+* #301: Fixed CVE-2026-119078 in `commons-codec:commons-codec:jar:1.19.0:compile`
+* #299: Fixed CVE-2026-116486 in `org.objenesis:objenesis:jar:3.4:test`
 
 ## Security
 
