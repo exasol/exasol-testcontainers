@@ -9,30 +9,36 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import java.sql.*;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.api.*;
 
 @Tag("slow")
 class ExasolNanoContainerIT {
-    @ParameterizedTest
-    @ValueSource(longs = { 0, 3L * 1024 * 1024 * 1024 })
+    @Test
     @Timeout(value = 30, unit = TimeUnit.SECONDS)
-    void startsAndProvidesJdbcConnection(final long customMemoryLimit) {
+    void startsAndProvidesJdbcConnection() {
         try (final ExasolNanoContainer container = new ExasolNanoContainer()) {
-            if (customMemoryLimit != 0) {
-                container.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(customMemoryLimit));
-            }
-            container.start();
-
-            assertAll(
-                    () -> assertThat(container.getDockerClient().inspectContainerCmd(container.getContainerId()).exec().getHostConfig().getMemory(),
-                            equalTo(customMemoryLimit == 0 ? ExasolNanoContainer.DEFAULT_MEMORY_LIMIT : customMemoryLimit)),
-                    () -> assertThat(container.getMappedPort(EXASOL_NANO_WEB_UI_PORT), greaterThan(0)),
-                    () -> verifyDefaultConnection(container),
-                    () -> verifyDefaultConnectionWithArg(container));
+            assertStartsWithMemoryLimit(container, ExasolNanoContainer.DEFAULT_MEMORY_LIMIT);
         }
+    }
+
+    @Test
+    @Timeout(value = 30, unit = TimeUnit.SECONDS)
+    void startsWithCustomMemoryLimit() {
+        final long customMemoryLimit = 3L * 1024 * 1024 * 1024;
+        try (final ExasolNanoContainer container = new ExasolNanoContainer()) {
+            container.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(customMemoryLimit));
+            assertStartsWithMemoryLimit(container, customMemoryLimit);
+        }
+    }
+
+    private void assertStartsWithMemoryLimit(final ExasolNanoContainer container, final long expectedMemoryLimit) {
+        container.start();
+        assertAll(
+                () -> assertThat(container.getDockerClient().inspectContainerCmd(container.getContainerId()).exec()
+                        .getHostConfig().getMemory(), equalTo(expectedMemoryLimit)),
+                () -> assertThat(container.getMappedPort(EXASOL_NANO_WEB_UI_PORT), greaterThan(0)),
+                () -> verifyDefaultConnection(container),
+                () -> verifyDefaultConnectionWithArg(container));
     }
 
     private void verifyDefaultConnection(final ExasolNanoContainer container) throws SQLException {
