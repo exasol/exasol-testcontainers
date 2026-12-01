@@ -38,7 +38,8 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 * Updated `nl.jqno.equalsverifier:equalsverifier:3.19.4` to `4.5.2`
 * Updated `org.apache.derby:derbyclient:10.14.2.0` to `10.16.1.1`
 * Updated `org.apache.derby:derbynet:10.14.2.0` to `10.16.1.1`
-* Updated `org.junit.jupiter:junit-jupiter-params:5.14.4` to `6.1.3`
+* Removed `org.junit.jupiter:junit-jupiter-params:5.14.4`
+* Added `org.junit.jupiter:junit-jupiter:6.1.3`
 * Updated `org.mockito:mockito-junit-jupiter:5.23.0` to `5.25.0`
 
 ### Plugin Dependency Updates

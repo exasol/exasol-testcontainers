@@ -16,7 +16,7 @@
 
 | Dependency                                     | License                           |
 | ---------------------------------------------- | --------------------------------- |
-| [JUnit Jupiter Params][12]                     | [Eclipse Public License v2.0][13] |
+| [JUnit Jupiter (Aggregator)][12]               | [Eclipse Public License v2.0][13] |
 | [Testcontainers :: JUnit Jupiter Extension][2] | [MIT][3]                          |
 | [Hamcrest][14]                                 | [BSD-3-Clause][15]                |
 | [mockito-junit-jupiter][16]                    | [MIT][17]                         |
