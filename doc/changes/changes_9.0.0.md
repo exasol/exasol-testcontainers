@@ -18,10 +18,6 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 * #301: Fixed CVE-2026-119078 in `commons-codec:commons-codec:jar:1.19.0:compile`
 * #299: Fixed CVE-2026-116486 in `org.objenesis:objenesis:jar:3.4:test`
 
-## Security
-
-* #301: Fixed CVE-2026-119078 (misleading Blake3 key-derivation documentation) in dependency `commons-codec:commons-codec:jar:1.19.0:compile`
-
 ## Dependency Updates
 
 ### Compile Dependency Updates
