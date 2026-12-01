@@ -100,7 +100,7 @@ public class JdbcDriver implements DatabaseDriver {
     @Override
     public List<Path> getAdditionalSourcePaths() {
         return this.additionalSourcePaths == null ? List.of()
-                : this.additionalSourcePaths.stream().map(Path::of).collect(toUnmodifiableList());
+                : this.additionalSourcePaths.stream().map(Path::of).toList();
     }
 
     /**

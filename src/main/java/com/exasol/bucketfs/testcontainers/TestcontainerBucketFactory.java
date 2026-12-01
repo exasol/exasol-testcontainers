@@ -101,6 +101,7 @@ public final class TestcontainerBucketFactory implements BucketFactory {
 
         /** Create a builder with default settings. */
         public Builder() {
+            // Empty constructor required to add JavaDoc comment
         }
 
         /**

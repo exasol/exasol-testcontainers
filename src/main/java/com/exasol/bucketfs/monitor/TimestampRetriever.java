@@ -12,6 +12,7 @@ import com.exasol.bucketfs.monitor.BucketFsMonitor.StateRetriever;
 public class TimestampRetriever implements StateRetriever {
     /** Create a retriever that captures the current time as its initial state. */
     public TimestampRetriever() {
+        // Empty constructor required to add JavaDoc comment
     }
 
     @Override

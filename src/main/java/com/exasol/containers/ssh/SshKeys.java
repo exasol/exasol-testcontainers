@@ -85,6 +85,7 @@ public class SshKeys {
 
         /** Create a builder for SSH key files. */
         public Builder() {
+            // Empty constructor required to add JavaDoc comment
         }
 
         /**

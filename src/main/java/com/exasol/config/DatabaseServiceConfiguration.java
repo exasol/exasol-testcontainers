@@ -53,6 +53,7 @@ public class DatabaseServiceConfiguration {
 
         /** Create a builder with default configuration values. */
         public Builder() {
+            // Empty constructor required to add JavaDoc comment
         }
 
         /**

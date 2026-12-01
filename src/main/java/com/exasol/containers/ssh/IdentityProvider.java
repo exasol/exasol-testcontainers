@@ -46,6 +46,7 @@ public interface IdentityProvider {
 
         /** Create a builder for an SSH identity. */
         public Builder() {
+            // Empty constructor required to add JavaDoc comment
         }
 
         /**

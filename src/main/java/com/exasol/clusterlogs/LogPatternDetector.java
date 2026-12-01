@@ -159,8 +159,8 @@ public class LogPatternDetector {
         }
 
         public Builder forState(final State state) {
-            if (state instanceof LineCountState) {
-                return afterLine(((LineCountState) state).getLineNumber());
+            if (state instanceof LineCountState lineCountState) {
+                return afterLine(lineCountState.getLineNumber());
             }
             if (state instanceof TimestampState) {
                 return logEntryVerifier(new TimestampLogEntryPatternVerifier(state, getTimezone()));

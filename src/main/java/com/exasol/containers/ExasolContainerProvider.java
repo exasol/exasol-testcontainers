@@ -9,6 +9,7 @@ import org.testcontainers.containers.JdbcDatabaseContainerProvider;
 public class ExasolContainerProvider extends JdbcDatabaseContainerProvider {
     /** Create a provider for Exasol containers. */
     public ExasolContainerProvider() {
+        // Empty constructor required to add JavaDoc comment
     }
 
     /**

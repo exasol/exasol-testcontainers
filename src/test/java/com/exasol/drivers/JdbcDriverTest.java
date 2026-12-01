@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -106,13 +107,15 @@ class JdbcDriverTest {
                 .prefix("jdbc:another_prefix") //
                 .sourceFile(Path.of("/another/path/driver-file.jar")) //
                 .mainClass("org.example.Driver").build().getManifest(),
-                equalTo("DRIVERNAME=another_name\n" //
-                        + "JAR=driver-file.jar\n" //
-                        + "DRIVERMAIN=org.example.Driver\n" //
-                        + "PREFIX=jdbc:another_prefix\n" //
-                        + "NOSECURITY=NO\n" //
-                        + "FETCHSIZE=100000\n" //
-                        + "INSERTSIZE=-1\n"));
+                equalTo("""
+                        DRIVERNAME=another_name
+                        JAR=driver-file.jar
+                        DRIVERMAIN=org.example.Driver
+                        PREFIX=jdbc:another_prefix
+                        NOSECURITY=NO
+                        FETCHSIZE=100000
+                        INSERTSIZE=-1
+                        """));
     }
 
     @Test
@@ -156,10 +159,12 @@ class JdbcDriverTest {
                 .mainClass("org.example.Driver").sourceFile(Path.of("client.jar"));
         final JdbcDriver first = builder.build();
         final JdbcDriver second = builder.additionalSourceFile(Path.of("shared.jar")).build();
+        final List<Path> additionalPaths = second.getAdditionalSourcePaths();
+        final Path otherJar = Path.of("other.jar");
         assertAll(() -> assertThat(first.getAdditionalSourcePaths(), empty()),
                 () -> assertThat(second.getAdditionalSourcePaths(), contains(Path.of("shared.jar"))),
                 () -> assertThrows(UnsupportedOperationException.class,
-                        () -> second.getAdditionalSourcePaths().add(Path.of("other.jar"))));
+                        () -> additionalPaths.add(otherJar)));
     }
 
     @Test

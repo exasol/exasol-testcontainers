@@ -6,6 +6,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -86,7 +87,7 @@ class ExasolDriverManagerTest {
         when(driverMock.getSourcePath()).thenReturn(localPath);
         when(driverMock.getFileName()).thenReturn(fileName);
         final ExasolDriverManager driverManager = new ExasolDriverManager(bucketMock);
-        Mockito.doThrow(exception).when(bucketMock).uploadFile(ArgumentMatchers.any(), ArgumentMatchers.anyString());
+        doThrow(exception).when(bucketMock).uploadFile(ArgumentMatchers.any(), ArgumentMatchers.anyString());
         assertThrows(DriverManagerException.class, () -> driverManager.install(driverMock));
     }
 
