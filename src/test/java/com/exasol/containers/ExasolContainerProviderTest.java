@@ -26,7 +26,7 @@ class ExasolContainerProviderTest {
 
     @Test
     void testNewInstance() throws Exception {
-        final String version = versionFromSystemPropertyOrIndividual("7.0.4");
+        final String version = versionFromSystemPropertyOrIndividual("2025.1.17");
         assertThat(this.provider.newInstance(version), instanceOf(ExasolContainer.class));
     }
 }

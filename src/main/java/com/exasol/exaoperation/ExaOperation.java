@@ -7,7 +7,10 @@ import com.exasol.exaoperation.plugin.Plugin;
 
 /**
  * EXAoperation interface.
+ *
+ * @deprecated EXAoperation emulation targets unsupported database versions.
  */
+@Deprecated(forRemoval = true, since = "9.0.0")
 public interface ExaOperation {
     /**
      * Install an EXAoperation plug-in.
@@ -35,7 +38,7 @@ public interface ExaOperation {
 
     /**
      * Get the list of uploaded plugins.
-     * 
+     *
      * @return list of plugin names suitable for {@link #hasPlugin(String)} and {@link #getPlugin(String)}
      */
     public List<String> getPluginNames();

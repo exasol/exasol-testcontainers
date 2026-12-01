@@ -16,7 +16,10 @@ import com.exasol.exaoperation.plugin.Plugin;
 
 /**
  * Emulator that provides a subset of EXAoperation features needed for integration testing.
+ *
+ * @deprecated EXAoperation emulation targets unsupported database versions.
  */
+@Deprecated(forRemoval = true, since = "9.0.0")
 public class ExaOperationEmulator implements ExaOperation {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExaOperationEmulator.class);
     private final ExasolContainer<? extends ExasolContainer<?>> container;

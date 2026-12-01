@@ -28,6 +28,7 @@ import com.exasol.exaoperation.ExaOperationEmulatorException;
 @Tag("slow")
 @ExtendWith(MockitoExtension.class)
 @Testcontainers
+@SuppressWarnings("deprecation") // Verify the retained legacy API.
 class PluginIT {
 
     @Container

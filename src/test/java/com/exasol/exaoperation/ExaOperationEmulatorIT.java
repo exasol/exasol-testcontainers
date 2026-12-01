@@ -20,6 +20,7 @@ import com.exasol.containers.ExasolDockerImageReference;
 @Tag("slow")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Testcontainers
+@SuppressWarnings("deprecation") // Verify the retained legacy API.
 class ExaOperationEmulatorIT {
 
     @Container

@@ -15,6 +15,8 @@ import com.exasol.clusterlogs.LogPatternDetectorFactory;
 /**
  * Strategy for waiting until the UDF language container is ready.
  */
+// TODO: delete
+@Deprecated(forRemoval = true, since = "9.0.0")
 public class UdfContainerWaitStrategy extends LogFileEntryWaitStrategy {
     /** Pattern for detecting extraction of script language containers */
     public static final String SCRIPT_LANGUAGE_CONTAINER_READY_PATTERN = "ScriptLanguages.*extracted$";

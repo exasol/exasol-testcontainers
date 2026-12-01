@@ -26,6 +26,7 @@ import com.exasol.containers.exec.ExitCode;
 
 @Tag("fast")
 @ExtendWith(MockitoExtension.class)
+@SuppressWarnings("deprecation") // Verify the retained legacy API.
 class LogRotationWorkaroundTest {
     @Test
     void testGetName(@Mock final ExasolContainer<? extends ExasolContainer<?>> exasolMock) {
@@ -56,7 +57,7 @@ class LogRotationWorkaroundTest {
         assertThat(workaround.isNecessary(), equalTo(necessary));
     }
 
-    // [utest->dsn~log-rotation-workaround~1]
+    // [utest->dsn~log-rotation-workaround~2]
     @Test
     void testApply(@Mock final ExasolContainer<? extends ExasolContainer<?>> exasolMock)
             throws WorkaroundException, UnsupportedOperationException, IOException, InterruptedException {

@@ -40,9 +40,11 @@ The following list gives you an overview of terms and abbreviations commonly use
 Features are the highest level requirements in this document that describe the main functionality of ETC.
 
 ### Docker-based Exasol Instance
-`feat~docker-based-exasol-instance~1`
+`feat~docker-based-exasol-instance~2`
 
 ETC provides an Exasol instance running on Docker.
+
+ETC 9.0.0 supports Exasol database releases from 2025 onward. Legacy EXAoperation emulation and log-rotation workaround APIs remain available for compatibility with existing clients, but target unsupported database versions.
 
 Needs: req
 
@@ -105,7 +107,7 @@ Where and how to acquire the docker image necessary for a test is an infrastruct
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -115,7 +117,7 @@ Needs: dsn
 ETC lets integrators control the docker container programmatically.
 
 Covers:
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -130,7 +132,7 @@ This way the container instance is available in the test case cases automaticall
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -145,7 +147,7 @@ Reusing the container improves the productivity since integrators do not have to
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -160,7 +162,7 @@ This ensures a clean environment when running independent tests.
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -175,7 +177,7 @@ Integration tests rely on the tested services being completely initialized in or
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -193,7 +195,7 @@ In case of test that do not use UDFs or bucket objects, waiting for the containe
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -208,7 +210,7 @@ Matrix tests are required if integrators want to ensure backward compatibility o
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -226,7 +228,7 @@ Optional parts are indicated by square brackets.
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -241,7 +243,7 @@ This is useful for reverse socket connections, the kind of which debugging or pr
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -256,7 +258,7 @@ Temporary credentials are required in some combinations of ETC and Exasol. For e
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -282,7 +284,7 @@ This is useful in cases where single test cases should produce the standard supp
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -297,7 +299,7 @@ This is targeted at CI builds as it decouples test case definition and decision 
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 
@@ -317,7 +319,7 @@ During regular tests integrators usually don't need the archive. In CI builds th
 
 Covers:
 
-* [`feat~docker-based-exasol-instance~1`](#docker-based-exasol-instance)
+* [`feat~docker-based-exasol-instance~2`](#docker-based-exasol-instance)
 
 Needs: dsn
 

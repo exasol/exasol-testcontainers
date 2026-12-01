@@ -10,7 +10,8 @@ import java.net.http.*;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.security.*;
-import java.security.cert.*;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
 import java.sql.*;
 import java.util.Optional;
 import java.util.Properties;
@@ -28,17 +29,11 @@ import com.exasol.testutil.ExceptionAssertions;
 @Tag("slow")
 @Testcontainers
 class TlsConnectionIT {
+
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
     private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
             .withReuse(true).withRequiredServices(ExasolService.JDBC);
-
-    // Skip TLS tests for version 8 until https://github.com/exasol/exasol-testcontainers/issues/232 is solved.
-    @BeforeAll
-    static void beforeAll() {
-        Assumptions.assumeFalse(CONTAINER.getDockerImageReference().getMajor() == 8,
-                "TLS with version 8 not yet supported. See https://github.com/exasol/exasol-testcontainers/issues/232");
-    }
 
     @Test
     void testJdbcConnectionWithCertificate() throws SQLException {
@@ -116,7 +111,8 @@ class TlsConnectionIT {
     void testHttpsUrlConnectionFailsWithoutSslCertificate() throws IOException {
         final HttpsURLConnection connection = prepareHttpsURLConnection(null, null);
         ExceptionAssertions.assertThrowsWithMessage(SSLHandshakeException.class, connection::getResponseCode,
-                containsString("PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target"));
+                containsString(
+                        "PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target"));
     }
 
     @Test

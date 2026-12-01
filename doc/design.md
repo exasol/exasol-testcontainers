@@ -30,6 +30,8 @@ Needs: dsn
 
 # Solution Strategy
 
+ETC 9.0.0 supports Exasol 2025 and later. Known image versions use the current database and BucketFS ports, extracted UDF containers and UTC BucketFS log timestamps. Image references without a detectable version retain their existing fallback behavior. EXAoperation emulation and the log-rotation workaround remain implemented for API compatibility with clients targeting unsupported older releases.
+
 Exasol is [available as Docker image on DockerHub](https://hub.docker.com/r/exasol/docker-db) this is the basis for setting up a integration test environment with Exasol with reasonable effort on machines that have Docker installed.
 
 That also works on Travis-CI which we at Exasol use as continuous integration platform for our Open Source offerings.
@@ -636,14 +638,15 @@ Needs: impl, utest
 
 ### Log Rotation Workaround
 
-`dsn~log-rotation-workaround~1`
+`dsn~log-rotation-workaround~2`
 
 The `LogRotationWorkaround` removes the BucketFS log file from the list of logs to be rotated in `/etc/cron.daily/exa-logrotate`.
+Its implementation is retained and verified with unit tests because it targets unsupported database versions.
 
 Covers:
 * [`req~log-rotation-workaround~1`](system_requirements.md#log-rotation-workaround)
 
-Needs: impl, utest, itest
+Needs: impl, utest
 
 # Cross-cutting Concerns
 

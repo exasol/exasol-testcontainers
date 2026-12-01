@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("fast")
+@SuppressWarnings("deprecation") // Verify the retained legacy API.
 class PluginTest {
     private Plugin pluginPackage;
 

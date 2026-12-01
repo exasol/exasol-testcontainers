@@ -17,6 +17,14 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 
 * Added support for installing JDBC drivers that require multiple JAR files using `JdbcDriver.Builder.additionalSourceFile`.
 
+## Refactoring
+
+* #306: Simplified legacy database-version paths for supported releases. The following APIs are deprecated because they target unsupported database versions; their implementations remain available:
+  * `ExasolContainer.getExaOperation()`
+  * `ExaOperation` and `ExaOperationEmulator`
+  * `com.exasol.exaoperation.plugin.Plugin`
+  * `LogRotationWorkaround`
+
 ## Security
 
 * #303: Fixed CVE-2026-132043 in `org.eclipse:yasson:jar:3.0.4:runtime`

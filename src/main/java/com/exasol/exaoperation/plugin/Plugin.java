@@ -22,7 +22,10 @@ import com.exasol.exaoperation.ExaOperationEmulatorException;
  * These plug-ins are installed from a plug-in package, an archive file with a defined structure and contain scripts or
  * executables called in the various life cycle phases of the plug-in (e.g. for installation, start and stop).
  * </p>
+ * 
+ * @deprecated EXAoperation emulation targets unsupported database versions.
  */
+@Deprecated(forRemoval = true, since = "9.0.0")
 public class Plugin {
     /** Plugin package prefix */
     public static final String PLUGIN_PACKAGE_PREFIX = "Plugin.";

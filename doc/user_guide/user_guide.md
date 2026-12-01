@@ -2,6 +2,8 @@
 
 The Exasol Java Testcontainer is based on the [testcontainers](https://testcontainers.org) open source project. It is intended for use in automated integration tests of Java software that uses Exasol.
 
+ETC 9.0.0 supports Exasol database releases from 2025 onward. EXAoperation emulation and the log-rotation workaround are deprecated legacy APIs for unsupported older database releases; their implementations remain available for compatibility.
+
 ## Notation Used in This Document
 
 Syntax definitions in this document are written in [Augmented Backus-Naur Form (ABNF)](https://tools.ietf.org/html/rfc5234).

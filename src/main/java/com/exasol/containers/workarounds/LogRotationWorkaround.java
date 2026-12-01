@@ -13,7 +13,10 @@ import com.exasol.containers.ssh.SshException;
 
 /**
  * This is a workaround for an issue with broken log rotation present in Exasol's `docker-db` version 7.0.x and below.
+ *
+ * @deprecated This workaround targets unsupported database versions.
  */
+@Deprecated(forRemoval = true, since = "9.0.0")
 public class LogRotationWorkaround implements Workaround {
     private static final Logger LOGGER = LoggerFactory.getLogger(LogRotationWorkaround.class);
     private final ExasolContainer<? extends ExasolContainer<?>> exasol;
@@ -50,7 +53,7 @@ public class LogRotationWorkaround implements Workaround {
         }
     }
 
-    // [impl->dsn~log-rotation-workaround~1]
+    // [impl->dsn~log-rotation-workaround~2]
     @Override
     public void apply() throws WorkaroundException {
         try {

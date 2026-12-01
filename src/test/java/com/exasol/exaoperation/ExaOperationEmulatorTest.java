@@ -23,6 +23,7 @@ import com.exasol.exaoperation.plugin.PluginStub;
 
 @Tag("fast")
 @ExtendWith(MockitoExtension.class)
+@SuppressWarnings("deprecation") // Verify the retained legacy API.
 class ExaOperationEmulatorTest {
     @Mock
     private ExasolContainer<? extends ExasolContainer<?>> containerMock;
