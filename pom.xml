@@ -2,12 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <artifactId>exasol-testcontainers</artifactId>
-    <version>8.0.2</version>
+    <version>9.0.0</version>
     <name>Test containers for Exasol on Docker</name>
     <description>This module provides abstraction for generation, startup, shutdown and use of an
         Exasol database running on Docker.</description>
     <url>https://github.com/exasol/exasol-testcontainers/</url>
-    <properties/>
+    <properties>
+        <java.version>17</java.version>
+    </properties>
     <profiles>
         <profile>
             <id>fast</id>
@@ -177,7 +179,7 @@
             <plugin>
                 <groupId>com.exasol</groupId>
                 <artifactId>project-keeper-maven-plugin</artifactId>
-                <version>5.7.5</version>
+                <version>5.8.2</version>
                 <executions>
                     <execution>
                         <goals>
@@ -227,7 +229,7 @@
     <parent>
         <artifactId>exasol-testcontainers-generated-parent</artifactId>
         <groupId>com.exasol</groupId>
-        <version>8.0.2</version>
+        <version>9.0.0</version>
         <relativePath>pk_generated_parent.pom</relativePath>
     </parent>
 </project>
