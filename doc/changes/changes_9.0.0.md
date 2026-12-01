@@ -11,6 +11,7 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 * This release requires Java 17 for building and using.
 * The default Docker-DB version was updated from 2026.1.1 to 2026.1.2.
 * Exasol version 8.29.13 is not supported any more.
+* `ExasolNanoContainer` now limits container memory to 2 GiB by default. Override the limit with a container command modifier if needed; see the [user guide](../user_guide/user_guide.md#using-exasol-nano).
 
 ## Features
 

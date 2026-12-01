@@ -167,6 +167,12 @@ The no-argument constructor uses `exasol/nano:latest`. You can provide another i
 new ExasolNanoContainer("exasol/nano:latest");
 ```
 
+The container defaults to a 2 GiB memory limit. This gives Nano a visible memory budget even when the host hides part of the cgroup hierarchy. To override the limit, configure it before starting the container:
+
+```java
+container.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(3L * 1024 * 1024 * 1024));
+```
+
 The Nano container currently **does not** support the following APIs from `ExasolContainer`:
 
 * Container reuse and automatic database cleanup

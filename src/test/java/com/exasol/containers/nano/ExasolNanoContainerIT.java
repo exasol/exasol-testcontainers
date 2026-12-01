@@ -9,17 +9,29 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import java.sql.*;
 import java.util.concurrent.TimeUnit;
 
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("slow")
 class ExasolNanoContainerIT {
-    @Test
+    @ParameterizedTest
+    @ValueSource(longs = { 0, 3L * 1024 * 1024 * 1024 })
     @Timeout(value = 30, unit = TimeUnit.SECONDS)
-    void startsAndProvidesJdbcConnection() {
+    void startsAndProvidesJdbcConnection(final long customMemoryLimit) {
         try (final ExasolNanoContainer container = new ExasolNanoContainer()) {
+            if (customMemoryLimit != 0) {
+                container.withCreateContainerCmdModifier(cmd -> cmd.getHostConfig().withMemory(customMemoryLimit));
+            }
             container.start();
 
             assertAll(
+                    () -> assertThat(container.getDockerClient().inspectContainerCmd(container.getContainerId()).exec()
+                            .getHostConfig().getMemory(),
+                            equalTo(customMemoryLimit == 0
+                                    ? ExasolNanoContainer.DEFAULT_MEMORY_LIMIT
+                                    : customMemoryLimit)),
                     () -> assertThat(container.getMappedPort(EXASOL_NANO_WEB_UI_PORT), greaterThan(0)),
                     () -> verifyDefaultConnection(container),
                     () -> verifyDefaultConnectionWithArg(container));
