@@ -12,6 +12,10 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 * The default Docker-DB version was updated from 2026.1.1 to 2026.1.2.
 * Exasol version 8.29.13 is not supported any more.
 
+## Features
+
+* Added support for installing JDBC drivers that require multiple JAR files using `JdbcDriver.Builder.additionalSourceFile`.
+
 ## Security
 
 * #303: Fixed CVE-2026-132043 in `org.eclipse:yasson:jar:3.0.4:runtime`

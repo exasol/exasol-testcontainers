@@ -557,6 +557,20 @@ You also need to provide the prefix for the JDBC URL, and the main class of the 
 
 The source file is optional. If you provide one, the ETC will install the driver for you. If not the file needs to be present in BucketFS before you use it.
 
+If the driver requires multiple JARs, specify the main JAR with `sourceFile` and add each dependency with `additionalSourceFile`:
+
+```java
+final DatabaseDriver driver = JdbcDriver.builder("DERBY")
+        .prefix("jdbc:derby:")
+        .sourceFile(Path.of("derbyclient.jar"))
+        .additionalSourceFile(Path.of("derbyshared.jar"))
+        .mainClass("org.apache.derby.client.ClientAutoloadedDriver")
+        .build();
+driverManager.install(driver);
+```
+
+The driver manager uploads each JAR to BucketFS and includes it in the driver configuration. Call `additionalSourceFile` again for each additional JAR.
+
 ## EXAoperation Emulation
 
 The Exasol variant in the `docker-db` which is the basis of the Exasol test container, does not feature EXAoperation. That being said, there are situations where integration test requires a subset of EXAoperations functions.

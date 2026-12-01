@@ -1,8 +1,8 @@
 package com.exasol.drivers;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.file.Path;
@@ -125,6 +125,47 @@ class JdbcDriverTest {
                 .mainClass("org.example.Driver") //
                 .build().getManifest(), //
                 containsString("NOSECURITY=YES"));
+    }
+
+    @Test
+    void additionalJarsAppearInManifestAndKeepTheirPaths() {
+        final JdbcDriver driver = JdbcDriver.builder("Derby")
+                .prefix("jdbc:derby:")
+                .mainClass("org.example.Driver")
+                .sourceFile(Path.of("/driver/client.jar"))
+                .additionalSourceFile(Path.of("/lib/shared.jar"))
+                .additionalSourceFile(Path.of("/other/tools.jar")).build();
+        assertAll(
+                () -> assertThat(driver.getAdditionalSourcePaths(), contains(Path.of("/lib/shared.jar"), Path.of("/other/tools.jar"))),
+                () -> assertThat(driver.getManifest(), equalTo("""
+                        DRIVERNAME=Derby
+                        JAR=client.jar
+                        JAR=shared.jar
+                        JAR=tools.jar
+                        DRIVERMAIN=org.example.Driver
+                        PREFIX=jdbc:derby:
+                        NOSECURITY=NO
+                        FETCHSIZE=100000
+                        INSERTSIZE=-1
+                        """)));
+    }
+
+    @Test
+    void builtDriverDoesNotChangeWhenBuilderIsReused() {
+        final JdbcDriver.Builder builder = JdbcDriver.builder("Derby").prefix("jdbc:derby:")
+                .mainClass("org.example.Driver").sourceFile(Path.of("client.jar"));
+        final JdbcDriver first = builder.build();
+        final JdbcDriver second = builder.additionalSourceFile(Path.of("shared.jar")).build();
+        assertAll(() -> assertThat(first.getAdditionalSourcePaths(), empty()),
+                () -> assertThat(second.getAdditionalSourcePaths(), contains(Path.of("shared.jar"))),
+                () -> assertThrows(UnsupportedOperationException.class,
+                        () -> second.getAdditionalSourcePaths().add(Path.of("other.jar"))));
+    }
+
+    @Test
+    void rejectsNullAdditionalJar() {
+        final JdbcDriver.Builder builder = JdbcDriver.builder("Derby");
+        assertThrows(NullPointerException.class, () -> builder.additionalSourceFile(null));
     }
 
     @CsvSource({ //
