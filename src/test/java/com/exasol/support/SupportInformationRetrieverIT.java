@@ -25,8 +25,7 @@ import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import com.exasol.containers.ExasolContainer;
-import com.exasol.containers.ExitType;
+import com.exasol.containers.*;
 
 @Tag("slow")
 @Testcontainers
@@ -39,7 +38,7 @@ class SupportInformationRetrieverIT {
     void testWriteSupportBundleOnExit(@TempDir final Path tempDir) {
         unsetControlProperties();
         try (final ExasolContainer exasol = new ExasolContainer()) {
-            exasol.withRequiredServices()
+            exasol.withRequiredServices(ExasolService.JDBC)
                     .withSupportInformationRecordedAtExit(tempDir, EXIT_ANY)
                     .start();
             exasol.stop();
@@ -97,7 +96,7 @@ class SupportInformationRetrieverIT {
         System.setProperty(TARGET_DIRECTORY_PROPERTY, tempDir.toString());
         System.setProperty(MONITORED_EXIT_PROPERTY, EXIT_SUCCESS.toString());
         try (final ExasolContainer exasol = new ExasolContainer()) {
-            exasol.withRequiredServices().start();
+            exasol.withRequiredServices(ExasolService.JDBC).start();
             exasol.stop();
         }
         assertTarArchiveContainsEntry(getHostSupportBundlePath(tempDir), SYSINFO_FILENAME);

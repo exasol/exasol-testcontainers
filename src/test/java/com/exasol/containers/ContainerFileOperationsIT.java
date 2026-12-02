@@ -17,7 +17,7 @@ class ContainerFileOperationsIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
     private static final ExasolContainer CONTAINER = new ExasolContainer()
-            .withRequiredServices().withReuse(true);
+            .withRequiredServices(ExasolService.JDBC).withReuse(true);
 
     private ContainerFileOperations containerFileOperations;
 

@@ -17,6 +17,7 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.exasol.containers.ExasolContainer;
+import com.exasol.containers.ExasolService;
 
 @Tag("slow")
 @Testcontainers
@@ -30,8 +31,8 @@ class ExaLoaderBetweenTwoContainersIT {
         try (final Network network = Network.newNetwork();
                 final ExasolContainer sourceContainer = createContainer();
                 final ExasolContainer targetContainer = createContainer()) {
-            sourceContainer.withNetwork(network).withRequiredServices().start();
-            targetContainer.withNetwork(network).withRequiredServices().start();
+            sourceContainer.withNetwork(network).withRequiredServices(ExasolService.JDBC).start();
+            targetContainer.withNetwork(network).withRequiredServices(ExasolService.JDBC).start();
             final Connection sourceConnection = sourceContainer.createConnection("");
             executeStatements(sourceConnection, //
                     "CREATE SCHEMA SOURCE_SCHEMA", //

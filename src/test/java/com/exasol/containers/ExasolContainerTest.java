@@ -37,7 +37,7 @@ class ExasolContainerTest {
     @BeforeEach
     void beforeEach() throws NoDriverFoundException {
         final ExasolContainer container = new ExasolContainer();
-        container.withRequiredServices();
+        container.withRequiredServices(ExasolService.JDBC);
         container.withJdbcConnectionTimeout(10);
         this.containerSpy = spy(container);
     }
@@ -46,7 +46,7 @@ class ExasolContainerTest {
     void configurationMethodsCanBeChainedWithoutTypeArguments() {
         try (final ExasolContainer container = new ExasolContainer()) {
             final ExasolContainer configured = container.withReuse(true).withUsername("user").withPassword("password")
-                    .withRequiredServices().withJdbcConnectionTimeout(10).withJdbcLoginTimeout(Duration.ofSeconds(5));
+                    .withRequiredServices(ExasolService.JDBC).withJdbcConnectionTimeout(10).withJdbcLoginTimeout(Duration.ofSeconds(5));
             assertThat(configured, sameInstance(container));
         }
     }
