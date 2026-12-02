@@ -14,7 +14,6 @@ import com.exasol.bucketfs.monitor.BucketFsMonitor.State;
 import com.exasol.bucketfs.monitor.LineCountState;
 import com.exasol.bucketfs.monitor.TimestampState;
 import com.exasol.containers.ExasolContainer;
-import com.exasol.containers.ExasolDockerImageReference;
 import com.exasol.containers.exec.ExitCode;
 import com.exasol.containers.ssh.SshException;
 
@@ -159,7 +158,7 @@ public class LogPatternDetector {
         }
 
         public Builder forState(final State state) {
-            if (state instanceof LineCountState lineCountState) {
+            if (state instanceof final LineCountState lineCountState) {
                 return afterLine(lineCountState.getLineNumber());
             }
             if (state instanceof TimestampState) {
@@ -169,18 +168,13 @@ public class LogPatternDetector {
         }
 
         /**
-         * Bucketfsd in Exasol 8 does not use the timezone setting from {@code /exa/etc/EXAConf} but hard-coded python
+         * Bucketfsd in Exasol 8 and later does not use the timezone setting from {@code /exa/etc/EXAConf} but hard-coded python
          * {@code time.gmtime}.
          *
          * @return timezone setting for bucketfs logs
          */
         private TimeZone getTimezone() {
-            final ExasolDockerImageReference image = this.detector.container.getDockerImageReference();
-            if (image.hasMajor() && (image.getMajor() < 8)) {
-                return this.detector.container.getClusterConfiguration().getTimeZone();
-            } else {
-                return TimeZone.getTimeZone("UTC");
-            }
+            return TimeZone.getTimeZone("UTC");
         }
 
         public Builder logEntryVerifier(final LogEntryPatternVerifier value) {

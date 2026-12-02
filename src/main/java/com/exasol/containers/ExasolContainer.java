@@ -21,7 +21,6 @@ import java.sql.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,16 +42,12 @@ import com.exasol.containers.status.ContainerStatus;
 import com.exasol.containers.status.ContainerStatusCache;
 import com.exasol.containers.tls.CertificateProvider;
 import com.exasol.containers.wait.strategy.BucketFsWaitStrategy;
-import com.exasol.containers.wait.strategy.UdfContainerWaitStrategy;
-import com.exasol.containers.workarounds.*;
 import com.exasol.database.DatabaseService;
 import com.exasol.database.DatabaseServiceFactory;
 import com.exasol.dbcleaner.ExasolDatabaseCleaner;
 import com.exasol.drivers.ExasolDriverManager;
 import com.exasol.errorreporting.ExaError;
 import com.exasol.exaconf.ConfigurationParser;
-import com.exasol.exaoperation.ExaOperation;
-import com.exasol.exaoperation.ExaOperationEmulator;
 import com.exasol.support.SupportInformationRetriever;
 import com.github.dockerjava.api.command.InspectContainerResponse;
 import com.github.dockerjava.api.command.InspectContainerResponse.ContainerState;
@@ -81,7 +76,6 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     private String password = ExasolContainerConstants.DEFAULT_SYS_USER_PASSWORD;
     private final LogPatternDetectorFactory detectorFactory;
     private Set<ExasolService> requiredServices = Set.of(ExasolService.values());
-    private final ExaOperation exaOperation;
     private final CertificateProvider certificateProvider;
     private TimeZone timeZone;
     private boolean reused = false;
@@ -133,15 +127,13 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         super(DockerImageName.parse(dockerImageReference.toString()));
         this.dockerImageReference = dockerImageReference;
         this.detectorFactory = new LogPatternDetectorFactory(this);
-        this.exaOperation = new ExaOperationEmulator(this);
         final ContainerFileOperations containerFileOperations = new ContainerFileOperations(this);
         this.certificateProvider = new CertificateProvider(this::getOptionalClusterConfiguration,
                 containerFileOperations);
         try {
-            addExposedPorts(getDefaultInternalDatabasePort());
-            addExposedPorts(getDefaultInternalBucketfsPort());
-            addExposedPorts(getDefaultInternalRpcPort());
-            addExposedPorts(SSH_PORT);
+            final int databasePort = getDefaultInternalDatabasePort();
+            final int bucketfsPort = getDefaultInternalBucketfsPort();
+            addExposedPorts(databasePort, bucketfsPort, getDefaultInternalRpcPort(), SSH_PORT);
         } catch (final PortDetectionException exception) {
             LOGGER.warn("Failed to detect internal ports.", exception);
             this.portAutodetectFailed = true;
@@ -221,24 +213,11 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
 
     /**
      * Get the default internal port of the database.
-     * <p>
-     * This method chooses the port number depending on the version of the Exasol database. This is necessary since the
-     * port number was changed with version 7.
-     * </p>
      *
      * @return default internal port of the database
      */
-    @SuppressWarnings("removal") // We still need to support the old port for older versions of Exasol
     public int getDefaultInternalDatabasePort() {
-        if (this.dockerImageReference.hasMajor()) {
-            if (this.dockerImageReference.getMajor() >= 7) {
-                return DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE;
-            } else {
-                return DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT;
-            }
-        } else {
-            throw (new PortDetectionException("database"));
-        }
+        return DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE;
     }
 
     @Override
@@ -258,8 +237,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     @Override
     public String getJdbcUrl() {
         final Optional<String> fingerprint = this.getTlsCertificateFingerprint();
-        if ((this.clusterConfiguration != null) && (getDockerImageReference().getMajor() >= 7)
-                && fingerprint.isPresent()) {
+        if ((this.clusterConfiguration != null) && fingerprint.isPresent()) {
             return getJdbcUrlWithFingerprint(fingerprint.get());
         } else {
             return getJdbcUrlWithoutFingerprint();
@@ -373,7 +351,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         return createConnectionForUser(getUsername(), getPassword());
     }
 
-    // [impl->dsn~exasol-container-ready-criteria~3]
+    // [impl->dsn~exasol-container-ready-criteria~4]
     @Override
     protected String getTestQueryString() {
         return "SELECT 1";
@@ -393,19 +371,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
 
     @Override
     public T withReuse(final boolean reuse) {
-        final ExasolDockerImageReference image = getDockerImageReference();
-        if (!image.hasMajor()) {
-            LOGGER.info("Docker instance reuse requested, but could not detect Exasol major version of docker image {}."
-                    + " Using normal mode instead.", image);
-            return super.withReuse(false);
-        }
-        if (image.getMajor() < 7) {
-            LOGGER.info("Docker instance reuse requested, but this is not supported by Exasol version below 7."
-                    + " Using normal mode instead.");
-            return super.withReuse(false);
-        } else {
-            return super.withReuse(reuse);
-        }
+        return super.withReuse(reuse);
     }
 
     /**
@@ -417,7 +383,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param optionalServices list of optional services you require
      * @return self reference for fluent programming
      */
-    // [impl->dsn~defining-required-optional-service~1]
+    // [impl->dsn~defining-required-optional-service~2]
     public T withRequiredServices(final ExasolService... optionalServices) {
         final HashSet<ExasolService> services = new HashSet<>();
         addMandatoryServices(services);
@@ -430,7 +396,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * Define the path where the Exasol container should store temporary credentials.
      * <p>
      * This defaults to {@code System.getProperty("java.io.tmpdir") + "/exasol_testcontainers/"}.
-     * 
+     *
      * @param path path where the container stores temporary credentials
      * @return self reference for fluent programming
      */
@@ -442,7 +408,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
 
     /**
      * Install an additional custom Script Language Container (SLC).
-     * 
+     *
      * @param scriptLanguageContainer definition for the SLC to install
      * @return self reference for fluent programming
      */
@@ -548,7 +514,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         ContainerSynchronizationVerifier.create(ContainerTimeService.create(this)).verifyClocksInSync();
     }
 
-    // [impl->dsn~exasol-container-ready-criteria~3]
+    // [impl->dsn~exasol-container-ready-criteria~4]
     @Override
     protected void waitUntilContainerStarted() {
         try {
@@ -593,45 +559,16 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
             this.status.setServiceStatus(UDF, NOT_CHECKED);
             return;
         }
-        if (languageContainersExtracted()) {
-            this.status.setServiceStatus(UDF, READY);
-            return;
-        }
-
-        this.status.setServiceStatus(UDF, NOT_READY);
-        new UdfContainerWaitStrategy(this.detectorFactory).waitUntilReady(this);
+        // UDF container already extracted on supported Exasol versions, no need to wait.
         this.status.setServiceStatus(UDF, READY);
-    }
-
-    /**
-     * @return {@code true} if language containers are extracted by default. In Exasol database version 8 and above this
-     *         is the case and the container does not need to wait for UDF service to get ready.
-     */
-    private boolean languageContainersExtracted() {
-        return this.dockerImageReference.hasMajor() && (this.dockerImageReference.getMajor() >= 8);
     }
 
     @Override
     protected void containerIsStarted(final InspectContainerResponse containerInfo, final boolean reused) {
         super.containerIsStarted(containerInfo, reused);
-        applyWorkarounds();
         cleanUpDatabaseIfNecessary();
         installSlcIfNecessary();
         cacheContainerStatus();
-    }
-
-    private void applyWorkarounds() {
-        final LogRotationWorkaround logRotationWorkaround = new LogRotationWorkaround(this);
-        try {
-            final Set<String> previouslyAppliedWorkarounds = this.status.getAppliedWorkarounds();
-            final WorkaroundManager manager = WorkaroundManager.create(previouslyAppliedWorkarounds,
-                    logRotationWorkaround);
-            final Set<String> appliedWorkaroundNames = manager.applyWorkarounds().stream().map(Workaround::getName)
-                    .collect(Collectors.toUnmodifiableSet());
-            this.status.addAllAppliedWorkarounds(appliedWorkaroundNames);
-        } catch (final WorkaroundException exception) {
-            throw new ExasolContainerInitializationException("Failed to apply necessary workarounds", exception);
-        }
     }
 
     private void cleanUpDatabaseIfNecessary() {
@@ -849,15 +786,6 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     }
 
     /**
-     * Get a control object for EXAoperation.
-     *
-     * @return EXAoperation control object.
-     */
-    public ExaOperation getExaOperation() {
-        return this.exaOperation;
-    }
-
-    /**
      * Get the time zone.
      *
      * @return time zone
@@ -899,41 +827,16 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     }
 
     private void collectSupportInformation(final ExitType exitType) {
-        if (this.dockerImageReference.hasMajor() && (this.dockerImageReference.getMajor() >= 7)) {
-            this.supportInformationRetriever.run(exitType);
-        } else {
-            LOGGER.info("Skipping support information retrieval for version {}, only supported with version >= 7",
-                    this.dockerImageReference);
-        }
+        this.supportInformationRetriever.run(exitType);
     }
 
     /**
      * Get the default internal port of the BucketFS.
-     * <p>
-     * This method chooses the BucketFS port number depending on the version of the Exasol database. This is necessary
-     * since the port number was changed with version 7.
-     * </p>
      *
      * @return default internal port of the BucketFS
      */
-    @SuppressWarnings("removal") // We still need to support the old port for older versions of Exasol
     public int getDefaultInternalBucketfsPort() {
-        if (this.dockerImageReference.hasMajor() && this.dockerImageReference.hasMinor()
-                && this.dockerImageReference.hasFix()) {
-            if (this.dockerImageReference.getMajor() > 8
-                    || (this.dockerImageReference.getMajor() == 8 && this.dockerImageReference.getMinor() >= 29)) {
-                return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
-            }
-            if (this.dockerImageReference.getMajor() >= 7) {
-                return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V7_AND_ABOVE;
-            } else {
-                return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT;
-            }
-        } else {
-            throw new UnsupportedOperationException(
-                    "Could not detect internal BucketFS port for custom image '" + this.dockerImageReference + "'. " //
-                            + "Please specify the port explicitly using withExposedPorts().");
-        }
+        return DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
     }
 
     /**
@@ -970,13 +873,13 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
 
     /**
      * Set parameter {@code logintimeout} for the JDBC driver. Default: 10 seconds.
-     * 
+     *
      * <p>
      * The maximum time that the driver will wait to establish a connection. This timeout is required to limit the
      * overall login time. When this is {@code null}, the driver will wait indefinitely for the connection to be
      * established.
      * </p>
-     * 
+     *
      * @param timeout login timeout parameter for the JDBC driver.
      * @return self
      */

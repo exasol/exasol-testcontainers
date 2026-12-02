@@ -30,6 +30,8 @@ Needs: dsn
 
 # Solution Strategy
 
+ETC 9.0.0 supports Exasol 2025 and later. ETC uses the current database and BucketFS ports and UTC BucketFS log timestamps, including for image references without a detectable version. Reuse can be requested and configured support archive collection runs for these references. ETC assumes that the UDF language container is already extracted and does not monitor its extraction.
+
 Exasol is [available as Docker image on DockerHub](https://hub.docker.com/r/exasol/docker-db) this is the basis for setting up a integration test environment with Exasol with reasonable effort on machines that have Docker installed.
 
 That also works on Travis-CI which we at Exasol use as continuous integration platform for our Open Source offerings.
@@ -65,14 +67,6 @@ The `Bucket` building block controls interaction with a bucket in BucketFS.
 ## `DatabaseService`
 
 The `DatabaseService` controls features of a service providing the database like stopping and restarting.
-
-## `EXAoperationEmulator`
-
-The `EXAoperationEmulator` provides an emulation of selected functions of EXAoperation &mdash; which is not included in the underlying `docker-db`.
-
-## `Plugin`
-
-The `Plugin` allows controlling functions of an EXAoperation plug-in.
 
 ## `ExasolDriverManager`
 
@@ -166,13 +160,13 @@ Needs: impl, itest
 
 ### `ExasolContainer` Ready Criteria
 
-`dsn~exasol-container-ready-criteria~3`
+`dsn~exasol-container-ready-criteria~4`
 
 The `ExasolContainer` declares itself ready to be used after the following criteria are fulfilled:
 
 * SQL statements can be issued via the JDBC interface
 * BucketFS service is ready
-* UDF language container is extracted completely
+* When UDFs are required, the language container is assumed to have been extracted by the supported image
 
 Covers:
 * [`req~container-ready-check~1`](system_requirements.md#container-ready-check)
@@ -181,12 +175,12 @@ Needs: impl, itest
 
 ### Defining Required Optional Services
 
-`dsn~defining-required-optional-service~1`
+`dsn~defining-required-optional-service~2`
 
-The `ExasolContainer` offers an option that controls which services the user requires. The ETC waits for those services to be ready.
+The `ExasolContainer` offers an option that controls which optional services the user requires. ETC waits for BucketFS when requested; it marks UDFs ready without a separate wait because supported images contain extracted language containers.
 
 Covers:
-* [`req~defining-required-optional-services~1`](system_requirements.md#defining-required-optional-services)
+* [`req~defining-required-optional-services~2`](system_requirements.md#defining-required-optional-services)
 
 Needs: impl, itest
 
@@ -500,148 +494,6 @@ The `ExasolDriverManager` lets integrators install a JDBC driver from the host's
 
 Covers:
 * [`req~installing-a-jdbc-driver~1`](system_requirements.md#installing-a-jdbc-driver)
-
-Needs: impl, utest, itest
-
-## ExaOperation Emulation
-
-EXAoperation features required for integration tests are emulated.
-
-Interface compatibility for plug-ins means that the emulation uses the established plug-in interfaces (read "control scripts inside the plug-in").
-
-EXAoperation's own interfaces are _not_ available. Especially there is no emulation of the XML-RPC interface. What is available though is a control object implementation of a Java interface called "EXAoperation". It is this interface that test authors can use in test code to trigger the emulated features.
-
-#### Extracting Plug-in Packages
-
-`dsn~extracting-plug-in-packages~1`
-
-The `ExaOperationEmulator` unpacks plug-in packages from TAR archives with the suffix `.pgk` inside the Exasol instance.
-
-Covers:
-* [`req~installing-an-exaoperation-plug-in~1`](system_requirements.md#installing-an-exaoperation-plug-in)
-
-Needs: impl, itest
-
-#### Listing Installed Plug-ins
-
-`dsn~listing-plug-ins~1`
-
-The `ExaOperationEmulator` provides a list of installed plug-in packages by name.
-
-Covers:
-* [`req~listing-installed-exaoperation-plug-ins~1`](system_requirements.md#listing-installed-exaoperation-plug-ins)
-
-Needs: impl, itest
-
-#### Installing Plug-ins
-
-`dsn~installing-plug-ins~1`
-
-The `Plugin` calls the script "`install`" from the extracted plug-in contents to complete the installation process.
-
-Covers:
-* [`req~calling-exaoperation-plugin-functions~1`](system_requirements.md#calling-plugin-functions)
-
-Needs: impl, itest
-
-#### Uninstalling Plug-ins
-
-`dsn~uninstalling-plug-ins~1`
-
-The `Plugin` calls the script "`uninstall`" from the extracted plug-in contents to uninstall a previously installed plug-in.
-
-Covers:
-* [`req~calling-exaoperation-plugin-functions~1`](system_requirements.md#calling-plugin-functions)
-
-Needs: impl, itest
-
-#### Starting Plug-ins
-
-`dsn~starting-plug-ins~1`
-
-The `Plugin` calls the script "`start`" from the extracted plug-in contents to start services provided by the plug-in.
-
-Covers:
-* [`req~calling-exaoperation-plugin-functions~1`](system_requirements.md#calling-plugin-functions)
-
-Needs: impl, itest
-
-#### Stopping Plug-ins
-
-`dsn~stopping-plug-ins~1`
-
-The `Plugin` calls the script "`stop`" from the extracted plug-in contents to stop services provided by the plug-in.
-
-Covers:
-* [`req~calling-exaoperation-plugin-functions~1`](system_requirements.md#calling-plugin-functions)
-
-Needs: impl, itest
-
-#### Restarting Plug-ins
-
-`dsn~restarting-plug-ins~1`
-
-The `Plugin` calls the script "`restart`" from the extracted plug-in contents to restart running services provided by the plug-in.
-
-Covers:
-* [`req~calling-exaoperation-plugin-functions~1`](system_requirements.md#calling-plugin-functions)
-
-Needs: impl, itest
-
-#### Getting the Plug-in's Status
-
-`dsn~getting-the-plug-ins-status~1`
-
-The `Plugin` calls the script "`status`" from the extracted plug-in contents to obtain the status of the services provided by the plug-in.
-
-Covers:
-* [`req~calling-exaoperation-plugin-functions~1`](system_requirements.md#calling-plugin-functions)
-
-Needs: impl, itest
-
-## Workarounds
-
-### WorkaroundManager Applies Multiple Workarounds
-
-`dsn~workaround-manager-applies-multiple-of-workarounds~1`
-
-The `WorkaroundManager` applies workarounds in the order they are registered.
-
-Covers:
-* [`req~log-rotation-workaround~1`](system_requirements.md#log-rotation-workaround)
-
-Needs: impl, utest
-
-### WorkaroundManager Checks Criteria
-
-`dsn~workaround-manager-checks-criteria~1`
-
-The `WorkaroundManager` applies a workaround if that workaround reports that its individual application criteria apply.
-
-Covers:
-* [`req~log-rotation-workaround~1`](system_requirements.md#log-rotation-workaround)
-
-Needs: impl, utest
-
-### Log Rotation Workaround Criteria
-
-`dsn~log-rotation-workaround-criteria~1`
-
-the `WorkaroundManager` applies the `LogRotationWorkaround` if the Exasol version is 7.0.x or lower.
-
-Covers:
-* [`req~log-rotation-workaround~1`](system_requirements.md#log-rotation-workaround)
-
-Needs: impl, utest
-
-### Log Rotation Workaround
-
-`dsn~log-rotation-workaround~1`
-
-The `LogRotationWorkaround` removes the BucketFS log file from the list of logs to be rotated in `/etc/cron.daily/exa-logrotate`.
-
-Covers:
-* [`req~log-rotation-workaround~1`](system_requirements.md#log-rotation-workaround)
 
 Needs: impl, utest, itest
 

@@ -12,10 +12,18 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 * The default Docker-DB version was updated from 2026.1.1 to 2026.1.2.
 * Exasol version 8.29.13 is not supported any more.
 * `ExasolNanoContainer` now limits container memory to 2 GiB by default. Override the limit with a container command modifier if needed; see the [user guide](../user_guide/user_guide.md#using-exasol-nano).
+* #306: Removed the following public APIs for unsupported older database releases:
+  * `ExasolContainer.getExaOperation()`, `ExaOperation`, `ExaOperationEmulator`, `ExaOperationEmulatorException` and `com.exasol.exaoperation.plugin.Plugin`.
+  * `Workaround`, `WorkaroundManager`, `WorkaroundException` and `LogRotationWorkaround` in `com.exasol.containers.workarounds`.
+  * `UdfContainerWaitStrategy`, including its `SCRIPT_LANGUAGE_CONTAINER_READY_PATTERN` constant.
 
 ## Features
 
 * Added support for installing JDBC drivers that require multiple JAR files using `JdbcDriver.Builder.additionalSourceFile`.
+
+## Refactoring
+
+* #306: Simplified legacy database-version paths for supported releases. ETC assumes UDF language containers are already extracted and no longer waits for their extraction. Image references without a detectable version use the standard exposed ports by default.
 
 ## Security
 

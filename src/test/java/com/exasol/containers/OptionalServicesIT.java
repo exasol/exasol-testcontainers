@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 @Tag("slow")
 class OptionalServicesIT {
-    // [itest->dsn~defining-required-optional-service~1]
+    // [itest->dsn~defining-required-optional-service~2]
     @Test
     void testAllOptionalServiceRequiredByDefault() {
         try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
@@ -22,7 +22,7 @@ class OptionalServicesIT {
         return new ExasolContainer<>();
     }
 
-    // [itest->dsn~defining-required-optional-service~1]
+    // [itest->dsn~defining-required-optional-service~2]
     @Test
     void testOnlyBucketFSRequired() {
         try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
@@ -32,7 +32,7 @@ class OptionalServicesIT {
         }
     }
 
-    // [itest->dsn~defining-required-optional-service~1]
+    // [itest->dsn~defining-required-optional-service~2]
     @Test
     void testOnlyUdfRequired() {
         try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
@@ -42,7 +42,7 @@ class OptionalServicesIT {
         }
     }
 
-    // [itest->dsn~defining-required-optional-service~1]
+    // [itest->dsn~defining-required-optional-service~2]
     // While explicitly requesting the mandatory service "JDBC" has no particular benefit, it should still work.
     @Test
     void testRequiringJdbcService() {
