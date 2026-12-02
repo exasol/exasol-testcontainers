@@ -35,7 +35,7 @@ public class ScriptLanguageContainerInstaller {
      * @param container Exasol container
      * @return new {@link ScriptLanguageContainerInstaller}
      */
-    public static ScriptLanguageContainerInstaller create(final ExasolContainer<?> container) {
+    public static ScriptLanguageContainerInstaller create(final ExasolContainer container) {
         return ScriptLanguageContainerInstaller.create(container.createConnection(), container.getDefaultBucket());
     }
 

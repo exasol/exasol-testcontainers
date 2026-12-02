@@ -32,7 +32,7 @@ public class LogPatternDetector {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(LogPatternDetector.class);
-    private ExasolContainer<? extends ExasolContainer<?>> container;
+    private ExasolContainer container;
     private String logPath;
     private String pattern;
     private String logNamePattern;
@@ -137,7 +137,7 @@ public class LogPatternDetector {
     static class Builder {
         private final LogPatternDetector detector = new LogPatternDetector();
 
-        public Builder container(final ExasolContainer<? extends ExasolContainer<?>> value) {
+        public Builder container(final ExasolContainer value) {
             this.detector.container = value;
             return this;
         }

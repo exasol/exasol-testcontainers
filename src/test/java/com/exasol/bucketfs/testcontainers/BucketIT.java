@@ -34,8 +34,7 @@ class BucketIT {
 
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>() //
-            .withLogConsumer(new Slf4jLogConsumer(LOGGER));
+    private static final ExasolContainer container = new ExasolContainer().withLogConsumer(new Slf4jLogConsumer(LOGGER));
 
     @Test
     void testGetDefaultBucket() {

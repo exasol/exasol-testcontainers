@@ -4,6 +4,8 @@ The Exasol Java Testcontainer is based on the [testcontainers](https://testconta
 
 ETC 9.0.0 supports Exasol database releases from 2025 onward. EXAoperation emulation and the legacy log-rotation workaround have been removed.
 
+When upgrading from an earlier release, remove the type arguments from `ExasolContainer` declarations, constructor calls, and subclasses. Fluent configuration methods return `ExasolContainer`.
+
 ## Notation Used in This Document
 
 Syntax definitions in this document are written in [Augmented Backus-Naur Form (ABNF)](https://tools.ietf.org/html/rfc5234).
@@ -78,7 +80,7 @@ class BucketTest {
     private static final Logger LOGGER = LoggerFactory.getLogger(BucketTest.class);
 
     @Container
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>();
+    private static final ExasolContainer CONTAINER = new ExasolContainer();
 
     // ...
 }
@@ -105,7 +107,7 @@ Put the annotation on a static class variable and the docker instance is created
 Of course you can also simply assign the `ExasolContainer` to a non-annotated variable (e.g. a local variable) and start the container yourself.
 
 ```java
-try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+try (final ExasolContainer container = new ExasolContainer()) {
     container.with...().start();
 }
 ```
@@ -121,11 +123,11 @@ Use Exasol 2025 or later with ETC 9.0.0.
 If you use the constructor without parameters, the test container picks a fixed version for you. More precisely the following two lines are equivalent:
 
 ```java
-private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>();
+private static final ExasolContainer CONTAINER = new ExasolContainer();
 ```
 
 ```java
-private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>(
+private static final ExasolContainer CONTAINER = new ExasolContainer(
         ExasolContainerConstants.EXASOL_DOCKER_IMAGE_VERSION);
 ```
 
@@ -388,7 +390,7 @@ ScriptLanguageContainer slc = ScriptLanguageContainer.builder()
     .localFile(Path.of("/path/to/java17-slc.tar.gz"))
     .build();
 // Pass definition to ExasolContainer
-ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>().withReuse(true).withScriptLanguageContainer(slc);
+ExasolContainer container = new ExasolContainer().withReuse(true).withScriptLanguageContainer(slc);
 ```
 
 You can also specify a released SLC from [script-languages-release](https://github.com/exasol/script-languages-release/releases):
@@ -483,8 +485,7 @@ Add the following to your container definition.
 
 ```java
 try (final Network network = Network.newNetwork();
-     final ExasolContainer<? extends ExasolContainer<?>> sourceContainer =
-             new ExasolContainer<>()
+     final ExasolContainer sourceContainer = new ExasolContainer()
              // ...
             .withNetwork(network);
 ) {
@@ -618,7 +619,7 @@ Exasol testcontainers can reuse the running container to avoid the startup delay
 For that you need to append `withReuse(true)` at container creation.
 
 ```java
-new ExasolContainer<>()
+new ExasolContainer()
 // ...
 .withReuse(true);
 ```

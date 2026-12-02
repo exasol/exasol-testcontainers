@@ -26,7 +26,7 @@ class ExasolContainerSlcIT {
 
     @Test
     void installSlcFailsIfNoBucketFSPortExposed() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             final ScriptLanguageContainer slc = createSlc();
             container.withExposedPorts(8563).withScriptLanguageContainer(slc);
             final ContainerLaunchException exception = assertThrows(ContainerLaunchException.class, container::start);
@@ -40,7 +40,7 @@ class ExasolContainerSlcIT {
     // [itest->dsn~install-custom-slc.url~1]
     // [itest->dsn~install-custom-slc.verify-checksum~1]
     void installSlc() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             final ScriptLanguageContainer slc = createSlc();
             container.withReuse(true).withScriptLanguageContainer(slc);
             final Duration startupDuration = measureDuration(container::start);
@@ -54,7 +54,7 @@ class ExasolContainerSlcIT {
     @Order(2)
     // [itest->dsn~install-custom-slc.only-if-required~1]
     void installationSkippedWhenAlreadyInstalled() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             final ScriptLanguageContainer slc = createSlc();
             container.withReuse(true).withScriptLanguageContainer(slc);
             final Duration startupDuration = measureDuration(container::start);
@@ -80,8 +80,7 @@ class ExasolContainerSlcIT {
                 .build();
     }
 
-    private void assertPython310Slc(final ExasolContainer<? extends ExasolContainer<?>> container,
-            final ScriptLanguageContainer slc) throws SQLException {
+    private void assertPython310Slc(final ExasolContainer container, final ScriptLanguageContainer slc) throws SQLException {
         try (final Connection connection = container.createConnection();
                 Statement statement = connection.createStatement()) {
             final String schemaName = "TEST_" + TIMESTAMP;

@@ -18,7 +18,7 @@ import com.exasol.containers.ExasolContainer;
 class LogPatternDetectorFactoryTest {
 
     @Mock
-    private ExasolContainer<? extends ExasolContainer<?>> containerMock;
+    private ExasolContainer containerMock;
     private final LogPatternDetectorFactory factory = new LogPatternDetectorFactory(this.containerMock);
 
     @Test

@@ -28,9 +28,8 @@ class ExaLoaderBetweenTwoContainersIT {
     void testImport() throws NoDriverFoundException, SQLException, UnsupportedOperationException, IOException,
             InterruptedException {
         try (final Network network = Network.newNetwork();
-                final ExasolContainer<? extends ExasolContainer<?>> sourceContainer = createContainer();
-                final ExasolContainer<? extends ExasolContainer<?>> targetContainer = createContainer() //
-        ) {
+                final ExasolContainer sourceContainer = createContainer();
+                final ExasolContainer targetContainer = createContainer()) {
             sourceContainer.withNetwork(network).withRequiredServices().start();
             targetContainer.withNetwork(network).withRequiredServices().start();
             final Connection sourceConnection = sourceContainer.createConnection("");
@@ -57,8 +56,8 @@ class ExaLoaderBetweenTwoContainersIT {
         }
     }
 
-    private ExasolContainer<? extends ExasolContainer<?>> createContainer() {
-        return new ExasolContainer<>();
+    private ExasolContainer createContainer() {
+        return new ExasolContainer();
     }
 
     private void executeStatements(final Connection connection, final String... sqls) throws SQLException {

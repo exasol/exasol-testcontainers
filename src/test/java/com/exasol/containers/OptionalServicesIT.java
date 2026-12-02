@@ -11,21 +11,21 @@ class OptionalServicesIT {
     // [itest->dsn~defining-required-optional-service~2]
     @Test
     void testAllOptionalServiceRequiredByDefault() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
+        try (final ExasolContainer container = createContainer()) {
             container.start();
             assertAll(() -> assertTrue(container.isServiceReady(BUCKETFS)),
                     () -> assertTrue(container.isServiceReady(UDF)));
         }
     }
 
-    private ExasolContainer<? extends ExasolContainer<?>> createContainer() {
-        return new ExasolContainer<>();
+    private ExasolContainer createContainer() {
+        return new ExasolContainer();
     }
 
     // [itest->dsn~defining-required-optional-service~2]
     @Test
     void testOnlyBucketFSRequired() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
+        try (final ExasolContainer container = createContainer()) {
             container.withRequiredServices(BUCKETFS).start();
             assertAll(() -> assertTrue(container.isServiceReady(BUCKETFS)),
                     () -> assertFalse(container.isServiceReady(UDF)));
@@ -35,7 +35,7 @@ class OptionalServicesIT {
     // [itest->dsn~defining-required-optional-service~2]
     @Test
     void testOnlyUdfRequired() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
+        try (final ExasolContainer container = createContainer()) {
             container.withRequiredServices(UDF).start();
             assertAll(() -> assertFalse(container.isServiceReady(BUCKETFS)),
                     () -> assertTrue(container.isServiceReady(UDF)));
@@ -46,7 +46,7 @@ class OptionalServicesIT {
     // While explicitly requesting the mandatory service "JDBC" has no particular benefit, it should still work.
     @Test
     void testRequiringJdbcService() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = createContainer()) {
+        try (final ExasolContainer container = createContainer()) {
             assertDoesNotThrow(() -> container.withRequiredServices(JDBC).start());
         }
     }

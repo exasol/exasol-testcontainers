@@ -17,8 +17,7 @@ import com.exasol.containers.UncheckedSqlException;
 class DatabaseServiceIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
-            .withRequiredServices();
+    private static final ExasolContainer CONTAINER = new ExasolContainer().withRequiredServices();
     private DatabaseService service;
 
     // [itest->dsn~database-service-stops-the-database~1]

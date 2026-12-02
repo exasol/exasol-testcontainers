@@ -1,4 +1,4 @@
-# Test Containers for Exasol on Docker 9.0.0, released 2026-12-??
+# Test Containers for Exasol on Docker 9.0.0, released 2026-12-02
 
 Code name: Fix vulnerabilities
 
@@ -16,6 +16,7 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
   * `ExasolContainer.getExaOperation()`, `ExaOperation`, `ExaOperationEmulator`, `ExaOperationEmulatorException` and `com.exasol.exaoperation.plugin.Plugin`.
   * `Workaround`, `WorkaroundManager`, `WorkaroundException` and `LogRotationWorkaround` in `com.exasol.containers.workarounds`.
   * `UdfContainerWaitStrategy`, including its `SCRIPT_LANGUAGE_CONTAINER_READY_PATTERN` constant.
+* `ExasolContainer` is not generic any more. Remove the type argument.
 
 ## Features
 
@@ -24,6 +25,7 @@ This release updates Apache Commons Codec to address CVE-2026-119078, which corr
 ## Refactoring
 
 * #306: Simplified legacy database-version paths for supported releases. ETC assumes UDF language containers are already extracted and no longer waits for their extraction. Image references without a detectable version use the standard exposed ports by default.
+* #288: Remove generics from `ExasolContainer`.
 
 ## Security
 

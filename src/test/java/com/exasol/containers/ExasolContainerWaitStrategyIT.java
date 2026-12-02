@@ -18,7 +18,7 @@ import com.exasol.containers.wait.strategy.LogFileEntryWaitStrategy;
 @Testcontainers
 class ExasolContainerWaitStrategyIT {
     @Container
-    private static ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>();
+    private static ExasolContainer container = new ExasolContainer();
 
     @Test
     void testWaitForNonExistingLogTimesOut() {

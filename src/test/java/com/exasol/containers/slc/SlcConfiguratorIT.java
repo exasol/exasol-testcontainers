@@ -14,7 +14,7 @@ class SlcConfiguratorIT {
 
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    static ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>().withReuse(true);
+    static ExasolContainer container = new ExasolContainer().withReuse(true);
 
     @Test
     void readConfig() {

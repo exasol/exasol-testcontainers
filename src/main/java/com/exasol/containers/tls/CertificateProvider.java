@@ -34,8 +34,7 @@ public class CertificateProvider {
         this.fileOperations = fileOperations;
     }
 
-    CertificateProvider(final ExasolContainer<? extends ExasolContainer<?>> container,
-            final ContainerFileOperations fileOperations) {
+    CertificateProvider(final ExasolContainer container, final ContainerFileOperations fileOperations) {
         this(() -> Optional.of(container.getClusterConfiguration()), fileOperations);
     }
 

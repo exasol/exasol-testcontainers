@@ -15,7 +15,7 @@ import com.exasol.containers.ExasolContainer;
 class ClusterConfigAccessIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
+    private static final ExasolContainer CONTAINER = new ExasolContainer()
             .withRequiredServices().withReuse(true);
 
     private ClusterConfiguration clusterConfiguration;

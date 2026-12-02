@@ -28,7 +28,7 @@ class LogPatternDetectorTest {
     private static final String PATTERN = "pattern";
     private static final String STD_OUT_RESULT = "actual log content";
     @Mock
-    private ExasolContainer<? extends ExasolContainer<?>> containerMock;
+    private ExasolContainer containerMock;
     @Mock
     private LogEntryPatternVerifier logEntryVerifier;
     private LogPatternDetector detector;

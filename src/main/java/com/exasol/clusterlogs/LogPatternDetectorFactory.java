@@ -1,6 +1,5 @@
 package com.exasol.clusterlogs;
 
-import org.testcontainers.containers.Container;
 
 import com.exasol.bucketfs.monitor.BucketFsMonitor.State;
 import com.exasol.bucketfs.monitor.LineCountRetriever;
@@ -11,14 +10,14 @@ import com.exasol.containers.ExasolContainer;
  * Factory for log entry scanners.
  */
 public class LogPatternDetectorFactory {
-    private final ExasolContainer<? extends Container<?>> container;
+    private final ExasolContainer container;
 
     /**
      * Create a new instance of a {@link LogPatternDetectorFactory}.
      *
      * @param container container used to execute the underlying detection commands
      */
-    public LogPatternDetectorFactory(final ExasolContainer<? extends ExasolContainer<?>> container) {
+    public LogPatternDetectorFactory(final ExasolContainer container) {
         this.container = container;
     }
 
