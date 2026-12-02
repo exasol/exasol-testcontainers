@@ -32,8 +32,7 @@ public class LineCountRetriever implements BucketFsMonitor.StateRetriever {
      * @param logPath        path in which to look for logs
      * @param logNamePattern pattern for log names
      */
-    public LineCountRetriever(final ExasolContainer container, final String logPath,
-            final String logNamePattern) {
+    public LineCountRetriever(final ExasolContainer container, final String logPath, final String logNamePattern) {
         this.container = container;
         this.logPath = logPath;
         this.logNamePattern = logNamePattern;
