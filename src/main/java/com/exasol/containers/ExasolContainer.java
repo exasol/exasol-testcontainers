@@ -60,13 +60,11 @@ import com.jcraft.jsch.JSchException;
  * Adds fine-grained service readiness checks, BucketFS access, driver management and a lot more Exasol-specific
  * functions on top of basic JDBC connection support.
  * </p>
- *
- * @param <T> container type self reference
  */
 // [external->dsn~testcontainer-framework-controls-docker-image-download~1]
 // [impl->dsn~exasol-container-controls-docker-container~1]
 @SuppressWarnings("squid:S2160") // Superclass adds state but does not override equals() and hashCode().
-public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseContainer<T> {
+public class ExasolContainer extends JdbcDatabaseContainer<ExasolContainer> {
     private static final Logger LOGGER = LoggerFactory.getLogger(ExasolContainer.class);
     private static final long CONNECTION_TEST_RETRY_INTERVAL_MILLISECONDS = 500L;
     private ClusterConfiguration clusterConfiguration = null;
@@ -358,20 +356,15 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     }
 
     @Override
-    public T withUsername(final String username) {
+    public ExasolContainer withUsername(final String username) {
         this.username = username;
         return self();
     }
 
     @Override
-    public T withPassword(final String password) {
+    public ExasolContainer withPassword(final String password) {
         this.password = password;
         return self();
-    }
-
-    @Override
-    public T withReuse(final boolean reuse) {
-        return super.withReuse(reuse);
     }
 
     /**
@@ -384,7 +377,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @return self reference for fluent programming
      */
     // [impl->dsn~defining-required-optional-service~2]
-    public T withRequiredServices(final ExasolService... optionalServices) {
+    public ExasolContainer withRequiredServices(final ExasolService... optionalServices) {
         final HashSet<ExasolService> services = new HashSet<>();
         addMandatoryServices(services);
         services.addAll(Arrays.asList(optionalServices));
@@ -401,7 +394,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @return self reference for fluent programming
      */
     // [impl->dsn~configuring-the-directory-for-temporary-credentials~1]
-    public T withTemporaryCredentialsDirectory(final Path path) {
+    public ExasolContainer withTemporaryCredentialsDirectory(final Path path) {
         this.temporaryCredentialsDirectory = path;
         return self();
     }
@@ -412,7 +405,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param scriptLanguageContainer definition for the SLC to install
      * @return self reference for fluent programming
      */
-    public T withScriptLanguageContainer(final ScriptLanguageContainer scriptLanguageContainer) {
+    public ExasolContainer withScriptLanguageContainer(final ScriptLanguageContainer scriptLanguageContainer) {
         this.scriptLanguageContainers.add(scriptLanguageContainer);
         return self();
     }
@@ -857,7 +850,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param timeoutInSeconds timeout in seconds.
      * @return self
      */
-    public ExasolContainer<T> withJdbcConnectionTimeout(final int timeoutInSeconds) {
+    public ExasolContainer withJdbcConnectionTimeout(final int timeoutInSeconds) {
         this.connectionWaitTimeout = Duration.ofSeconds(timeoutInSeconds);
         return this;
     }
@@ -883,7 +876,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param timeout login timeout parameter for the JDBC driver.
      * @return self
      */
-    public ExasolContainer<T> withJdbcLoginTimeout(final Duration timeout) {
+    public ExasolContainer withJdbcLoginTimeout(final Duration timeout) {
         this.jdbcLoginTimeout = timeout;
         return this;
     }
@@ -897,7 +890,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     @Deprecated(since = "3.2.0")
     @Override
     @SuppressWarnings("java:S1133") // we need this method to hide the original one
-    public T withConnectTimeoutSeconds(final int connectTimeoutSeconds) {
+    public ExasolContainer withConnectTimeoutSeconds(final int connectTimeoutSeconds) {
         throw getTimeoutNotSupportedException();
     }
 
@@ -910,7 +903,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
     @Deprecated(since = "3.2.0")
     @Override
     @SuppressWarnings("java:S1133") // we need this method to hide the original one
-    public T withStartupTimeout(final Duration startupTimeout) {
+    public ExasolContainer withStartupTimeout(final Duration startupTimeout) {
         throw getTimeoutNotSupportedException();
     }
 
@@ -943,7 +936,7 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
      * @param exitType        type of exit for which the support information should be dumped
      * @return self
      */
-    public ExasolContainer<T> withSupportInformationRecordedAtExit(final Path targetDirectory,
+    public ExasolContainer withSupportInformationRecordedAtExit(final Path targetDirectory,
             final ExitType exitType) {
         this.supportInformationRetriever.monitorExit(exitType);
         this.supportInformationRetriever.mapTargetDirectory(targetDirectory);

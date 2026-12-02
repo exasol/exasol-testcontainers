@@ -9,14 +9,15 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.exasol.containers.ExasolContainer;
+import com.exasol.containers.ExasolService;
 
 @Tag("slow")
 @Testcontainers
 class ClusterConfigAccessIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
-            .withRequiredServices().withReuse(true);
+    private static final ExasolContainer CONTAINER = new ExasolContainer()
+            .withRequiredServices(ExasolService.JDBC).withReuse(true);
 
     private ClusterConfiguration clusterConfiguration;
 

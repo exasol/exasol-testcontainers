@@ -16,8 +16,8 @@ import com.exasol.testutil.ExceptionAssertions;
 class ContainerFileOperationsIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
-            .withRequiredServices().withReuse(true);
+    private static final ExasolContainer CONTAINER = new ExasolContainer()
+            .withRequiredServices(ExasolService.JDBC).withReuse(true);
 
     private ContainerFileOperations containerFileOperations;
 

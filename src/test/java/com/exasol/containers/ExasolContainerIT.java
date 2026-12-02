@@ -31,7 +31,7 @@ class ExasolContainerIT {
     private static final Duration DEFAULT_JDBC_LOGIN_TIMEOUT = Duration.ofSeconds(10);
     @Container // [itest->dsn~exasol-container-starts-with-test~1]
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
+    private static final ExasolContainer CONTAINER = new ExasolContainer()
             .withReuse(true).withRequiredServices(ExasolService.JDBC);
 
     // [itest->dsn~exasol-container-uses-privileged-mode~1]

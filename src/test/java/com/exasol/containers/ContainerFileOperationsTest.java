@@ -26,7 +26,7 @@ class ContainerFileOperationsTest {
     private static final String FILE_CONTENT = "file content";
 
     @Mock
-    private ExasolContainer<? extends ExasolContainer<?>> containerMock;
+    private ExasolContainer containerMock;
     private ContainerFileOperations fileOperations;
 
     @BeforeEach

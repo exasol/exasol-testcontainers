@@ -9,16 +9,14 @@ import org.junit.jupiter.api.*;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import com.exasol.containers.ExasolContainer;
-import com.exasol.containers.UncheckedSqlException;
+import com.exasol.containers.*;
 
 @Tag("slow")
 @Testcontainers
 class DatabaseServiceIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> CONTAINER = new ExasolContainer<>()
-            .withRequiredServices();
+    private static final ExasolContainer CONTAINER = new ExasolContainer().withRequiredServices(ExasolService.JDBC);
     private DatabaseService service;
 
     // [itest->dsn~database-service-stops-the-database~1]

@@ -21,7 +21,7 @@ public class LineCountRetriever implements BucketFsMonitor.StateRetriever {
     private static final Logger LOGGER = LoggerFactory.getLogger(LineCountRetriever.class);
     private static final Pattern LINE_COUNT = Pattern.compile(" *(\\d+) .*");
 
-    private final ExasolContainer<? extends Container<?>> container;
+    private final ExasolContainer container;
     private final String logPath;
     private final String logNamePattern;
 
@@ -32,8 +32,7 @@ public class LineCountRetriever implements BucketFsMonitor.StateRetriever {
      * @param logPath        path in which to look for logs
      * @param logNamePattern pattern for log names
      */
-    public LineCountRetriever(final ExasolContainer<? extends Container<?>> container, final String logPath,
-            final String logNamePattern) {
+    public LineCountRetriever(final ExasolContainer container, final String logPath, final String logNamePattern) {
         this.container = container;
         this.logPath = logPath;
         this.logNamePattern = logNamePattern;

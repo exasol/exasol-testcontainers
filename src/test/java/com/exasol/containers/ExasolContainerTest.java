@@ -1,9 +1,6 @@
 package com.exasol.containers;
 
-import static com.exasol.containers.ExasolContainerConstants.SSH_PORT;
-import static com.exasol.containers.ExasolContainerConstants.SSH_USER;
-import static com.exasol.containers.ExasolContainerConstants.DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE;
-import static com.exasol.containers.ExasolContainerConstants.DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE;
+import static com.exasol.containers.ExasolContainerConstants.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -35,14 +32,23 @@ import com.jcraft.jsch.Session;
 class ExasolContainerTest {
     @Mock
     private Connection connectionMock;
-    private ExasolContainer<? extends ExasolContainer<?>> containerSpy;
+    private ExasolContainer containerSpy;
 
     @BeforeEach
     void beforeEach() throws NoDriverFoundException {
-        final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>();
-        container.withRequiredServices();
+        final ExasolContainer container = new ExasolContainer();
+        container.withRequiredServices(ExasolService.JDBC);
         container.withJdbcConnectionTimeout(10);
         this.containerSpy = spy(container);
+    }
+
+    @Test
+    void configurationMethodsCanBeChainedWithoutTypeArguments() {
+        try (final ExasolContainer container = new ExasolContainer()) {
+            final ExasolContainer configured = container.withReuse(true).withUsername("user").withPassword("password")
+                    .withRequiredServices(ExasolService.JDBC).withJdbcConnectionTimeout(10).withJdbcLoginTimeout(Duration.ofSeconds(5));
+            assertThat(configured, sameInstance(container));
+        }
     }
 
     @Tag("slow")
@@ -79,7 +85,7 @@ class ExasolContainerTest {
     @SuppressWarnings("deprecation")
     @Test
     void testWithConnectTimeoutSeconds() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             assertThrows(UnsupportedOperationException.class, () -> container.withConnectTimeoutSeconds(1));
         }
     }
@@ -87,28 +93,28 @@ class ExasolContainerTest {
     @SuppressWarnings("deprecation")
     @Test
     void testWithStartupTimeout() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             assertThrows(UnsupportedOperationException.class, () -> container.withStartupTimeout(Duration.ZERO));
         }
     }
 
     @Test
     void testWithExposedPorts() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             assertThat(container.withExposedPorts().getExposedPorts().size(), equalTo(0));
         }
     }
 
     @Test
     void testWithDefaultExposedPorts() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             assertThat(container.getExposedPorts().size(), equalTo(4));
         }
     }
 
     @Test
     void testAddExposedPorts() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             final int countBefore = container.getExposedPorts().size();
             container.addExposedPorts(1000);
             assertThat(container.getExposedPorts().size(), equalTo(countBefore + 1));
@@ -118,7 +124,7 @@ class ExasolContainerTest {
 
     @Test
     void unknownImageUsesCurrentPortsAndAllowsReuse() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>("unknown-image", false)) {
+        try (final ExasolContainer container = new ExasolContainer("unknown-image", false)) {
             assertThat(container.getDefaultInternalDatabasePort(), equalTo(DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE));
             assertThat(container.getDefaultInternalBucketfsPort(), equalTo(DEFAULT_CONTAINER_INTERNAL_BUCKETFS_PORT_V8_29_AND_ABOVE));
             assertThat(container.getExposedPorts(), hasItems(DEFAULT_CONTAINER_INTERNAL_DATABASE_PORT_V7_AND_ABOVE,
@@ -130,7 +136,7 @@ class ExasolContainerTest {
 
     @Test
     void testAccessConfigurationBeforeReadFromContainer() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             final IllegalStateException exception = assertThrows(IllegalStateException.class,
                     container::getClusterConfiguration);
             assertThat(exception.getMessage(), equalTo(
@@ -140,7 +146,7 @@ class ExasolContainerTest {
 
     @Test
     void testWithJdbcConnectionTimeout() {
-        try (final ExasolContainer<?> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             assertThat(container.withJdbcConnectionTimeout(123).getJdbcConnectionTimeout(), equalTo(123));
         }
     }
@@ -148,7 +154,7 @@ class ExasolContainerTest {
     @Tag("slow")
     @Test
     void testGetRpcUrl() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             container.withReuse(true).start();
             final String expectedUrl = "https://" + container.getHost() + ":"
                     + container.getMappedPort(container.getDefaultInternalRpcPort()) + "/jrpc";
@@ -169,7 +175,7 @@ class ExasolContainerTest {
     // [utest->dsn~configuring-the-directory-for-temporary-credentials~1]
     @Test
     void testSetTemporaryCredentialsDirectory(@TempDir final Path tempDir) {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             container.withTemporaryCredentialsDirectory(tempDir);
             assertThat(container.getTemporaryCredentialsDirectory(), equalTo(tempDir));
         }
@@ -178,7 +184,7 @@ class ExasolContainerTest {
     // [utest->dsn~configuring-the-directory-for-temporary-credentials~1]
     @Test
     void testGetDefaultDirectoryForTemporaryCredentials() {
-        try (final ExasolContainer<? extends ExasolContainer<?>> container = new ExasolContainer<>()) {
+        try (final ExasolContainer container = new ExasolContainer()) {
             assertThat(container.getTemporaryCredentialsDirectory(),
                     equalTo(Path.of(System.getProperty("java.io.tmpdir")).resolve("exasol_testcontainers")));
         }
@@ -186,7 +192,7 @@ class ExasolContainerTest {
 
     @Test
     void sessionBuilder() {
-        final ExasolContainer<?> testee = mock(ExasolContainer.class);
+        final ExasolContainer testee = mock(ExasolContainer.class);
         final IdentityProvider identityProviderMock = mock(IdentityProvider.class);
         when(testee.getHost()).thenReturn("simulated host");
         when(testee.getMappedPort(SSH_PORT)).thenReturn(321);

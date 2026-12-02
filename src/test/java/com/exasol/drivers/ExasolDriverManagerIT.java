@@ -29,8 +29,8 @@ import com.exasol.containers.ExasolContainer;
 class ExasolDriverManagerIT {
     @Container
     @SuppressWarnings("resource") // Will be closed by @Testcontainers
-    private static final ExasolContainer<? extends ExasolContainer<?>> EXASOL = new ExasolContainer<>() //
-            .withRequiredServices(BUCKETFS) //
+    private static final ExasolContainer EXASOL = new ExasolContainer()
+            .withRequiredServices(BUCKETFS)
             .withReuse(true);
 
     // [itest->dsn~installing-a-jdbc-driver-from-host-filesystem~1]

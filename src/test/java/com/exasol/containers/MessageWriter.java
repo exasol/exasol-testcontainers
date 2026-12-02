@@ -12,11 +12,11 @@ import org.testcontainers.containers.Container.ExecResult;
 @Tag("fast")
 final class MessageWriter implements Runnable {
     private static final Logger LOGGER = LoggerFactory.getLogger(MessageWriter.class);
-    private final ExasolContainer<? extends ExasolContainer<?>> container;
+    private final ExasolContainer container;
     private final String logFilePath;
     private final String message;
 
-    public MessageWriter(final ExasolContainer<? extends ExasolContainer<?>> container, final String logFilePath,
+    public MessageWriter(final ExasolContainer container, final String logFilePath,
             final String expectedMessage) {
         this.container = container;
         this.logFilePath = logFilePath;

@@ -17,7 +17,8 @@ import java.util.zip.GZIPInputStream;
 
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,9 +37,9 @@ class SupportInformationRetrieverIT {
     @Test
     void testWriteSupportBundleOnExit(@TempDir final Path tempDir) {
         unsetControlProperties();
-        try (final ExasolContainer<? extends ExasolContainer<?>> exasol = new ExasolContainer<>()) {
-            exasol.withRequiredServices() //
-                    .withSupportInformationRecordedAtExit(tempDir, EXIT_ANY) //
+        try (final ExasolContainer exasol = new ExasolContainer()) {
+            exasol.withRequiredServices(ExasolService.JDBC)
+                    .withSupportInformationRecordedAtExit(tempDir, EXIT_ANY)
                     .start();
             exasol.stop();
         }
@@ -94,8 +95,8 @@ class SupportInformationRetrieverIT {
     void testWriteSupportBundleOnExitConfiguredByProperty(@TempDir final Path tempDir) {
         System.setProperty(TARGET_DIRECTORY_PROPERTY, tempDir.toString());
         System.setProperty(MONITORED_EXIT_PROPERTY, EXIT_SUCCESS.toString());
-        try (final ExasolContainer<? extends ExasolContainer<?>> exasol = new ExasolContainer<>()) {
-            exasol.withRequiredServices().start();
+        try (final ExasolContainer exasol = new ExasolContainer()) {
+            exasol.withRequiredServices(ExasolService.JDBC).start();
             exasol.stop();
         }
         assertTarArchiveContainsEntry(getHostSupportBundlePath(tempDir), SYSINFO_FILENAME);
@@ -115,9 +116,7 @@ class SupportInformationRetrieverIT {
 
     private boolean runContainerSupposedToFailAtStartup(final Path tempDir, final ExitType exitType) {
         boolean exceptionThrown = false;
-        try (final WaitFailSimulationContainer<? extends WaitFailSimulationContainer<?>> exasol = //
-                new WaitFailSimulationContainer<>() //
-        ) {
+        try (final ExasolContainer exasol = new WaitFailSimulationContainer()) {
             unsetControlProperties();
             exasol.withRequiredServices(UDF) // fake container fails while wait for UDF (see below).
                     .withSupportInformationRecordedAtExit(tempDir, exitType) //
@@ -144,8 +143,7 @@ class SupportInformationRetrieverIT {
         assertThat(directory.toFile().listFiles(), emptyArray());
     }
 
-    private static class WaitFailSimulationContainer<T extends WaitFailSimulationContainer<T>>
-            extends ExasolContainer<T> {
+    private static class WaitFailSimulationContainer extends ExasolContainer {
         @Override
         protected void waitForUdfContainer() {
             super.waitForUdfContainer();
