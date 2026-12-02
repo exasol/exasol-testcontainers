@@ -29,12 +29,6 @@ class VersionBasedExasolDockerImageReference implements ExasolDockerImageReferen
     private final String suffix;
     private final String suffixSeparator;
 
-    private VersionBasedExasolDockerImageReference(final int major, final int minor, final int fix, final String prefix,
-            final String suffixSeparator, final String suffix, final int dockerImageRevision) {
-        this(builder().major(major).minor(minor).fix(fix).prefix(prefix).suffixSeparator(suffixSeparator).suffix(suffix)
-                .dockerImageRevision(dockerImageRevision));
-    }
-
     public static Builder builder() {
         return new Builder();
     }

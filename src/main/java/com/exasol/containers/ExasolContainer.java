@@ -369,11 +369,6 @@ public class ExasolContainer<T extends ExasolContainer<T>> extends JdbcDatabaseC
         return self();
     }
 
-    @Override
-    public T withReuse(final boolean reuse) {
-        return super.withReuse(reuse);
-    }
-
     /**
      * Define which optional services you require.
      * <p>
