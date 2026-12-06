@@ -1,6 +1,6 @@
 # Test Containers for Exasol on Docker 9.0.1, released 2026-12-06
 
-Code name:
+Code name: Copy support package to host
 
 ## Summary
 
