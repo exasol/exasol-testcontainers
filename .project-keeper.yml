@@ -14,6 +14,14 @@ build:
   workflows:
     - name: ci-build.yml
       stepCustomizations:
+        - action: REPLACE
+          job: next-java-compatibility
+          stepId: build-next-java
+          content:
+            name: Run tests on Java 21
+            id: build-next-java
+            run: |
+              ./mvnw --batch-mode clean package -DtrimStackTrace=false -Dtest.java.version=21 --no-transfer-progress -Dossindex.skip=true
         - action: INSERT_AFTER
           job: matrix-build
           stepId: enable-testcontainer-reuse
@@ -39,3 +47,11 @@ build:
             id: build-pk-verify
             run: |
               ./mvnw --batch-mode verify -Pslow -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
+        - action: INSERT_AFTER
+          job: matrix-build
+          stepId: build-pk-verify
+          content:
+            name: Run Derby integration test on Java 21
+            id: build-derby-test
+            run: |
+              ./mvnw --batch-mode verify -Pslow,derby-tests '-Dit.test=ExasolDriverManagerIT#testInstallDerbyDriver' -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true

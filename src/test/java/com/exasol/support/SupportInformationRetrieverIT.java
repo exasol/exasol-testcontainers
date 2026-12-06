@@ -13,6 +13,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.zip.GZIPInputStream;
 
 import org.apache.commons.compress.archivers.ArchiveEntry;
@@ -37,13 +38,14 @@ class SupportInformationRetrieverIT {
     @Test
     void testWriteSupportBundleOnExit(@TempDir final Path tempDir) {
         unsetControlProperties();
+        final Path targetDirectory = tempDir.resolve("support");
         try (final ExasolContainer exasol = new ExasolContainer()) {
             exasol.withRequiredServices(ExasolService.JDBC)
-                    .withSupportInformationRecordedAtExit(tempDir, EXIT_ANY)
+                    .withSupportInformationRecordedAtExit(targetDirectory, EXIT_ANY)
                     .start();
             exasol.stop();
         }
-        assertTarArchiveContainsEntry(getHostSupportBundlePath(tempDir), SYSINFO_FILENAME);
+        assertTarArchiveContainsEntry(getHostSupportBundlePath(targetDirectory), SYSINFO_FILENAME);
     }
 
     private void unsetControlProperties() {
@@ -80,7 +82,7 @@ class SupportInformationRetrieverIT {
     }
 
     private String findSupportArchive(final Path directory) {
-        final String[] files = directory.toFile().list();
+        final String[] files = Objects.requireNonNull(directory.toFile().list());
         for (final String filename : files) {
             if (filename.startsWith(SupportInformationRetriever.SUPPORT_ARCHIVE_PREFIX)) {
                 return filename;

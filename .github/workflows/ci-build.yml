@@ -85,6 +85,10 @@ jobs:
         id: build-pk-verify
         run: |
           ./mvnw --batch-mode verify -Pslow -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
+      - name: Run Derby integration test on Java 21
+        id: build-derby-test
+        run: |
+          ./mvnw --batch-mode verify -Pslow,derby-tests '-Dit.test=ExasolDriverManagerIT#testInstallDerbyDriver' -Dcom.exasol.dockerdb.image=${{ matrix.exasol_db_version }} -DossindexSkip=true
       - name: Sonar analysis
         id: sonar-analysis
         if: ${{ env.SONAR_TOKEN != null && matrix.exasol_db_version == env.DEFAULT_EXASOL_DB_VERSION }}
@@ -181,12 +185,10 @@ jobs:
           distribution: "temurin"
           java-version: '21'
           cache: "maven"
-      - name: Run tests and build with Maven 21
+      - name: Run tests on Java 21
         id: build-next-java
         run: |
-          ./mvnw --batch-mode clean package -DtrimStackTrace=false -Djava.version=21 \
-              --no-transfer-progress \
-              -Dossindex.skip=true
+          ./mvnw --batch-mode clean package -DtrimStackTrace=false -Dtest.java.version=21 --no-transfer-progress -Dossindex.skip=true
   ossindex:
     runs-on: ubuntu-latest
     defaults:

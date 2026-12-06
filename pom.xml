@@ -2,15 +2,17 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <artifactId>exasol-testcontainers</artifactId>
-    <version>9.0.0</version>
+    <version>9.0.1</version>
     <name>Test containers for Exasol on Docker</name>
     <description>This module provides abstraction for generation, startup, shutdown and use of an
         Exasol database running on Docker.</description>
     <url>https://github.com/exasol/exasol-testcontainers/</url>
     <properties>
         <java.version>17</java.version>
-        <!-- Derby 10.17.x requires Java 21 -->
-        <derby.version>10.16.1.1</derby.version>
+        <derby.version>10.17.1.0</derby.version>
+        <!-- Exasol's JDBC runtime uses Java 17 and cannot load the Derby 10.17 client. -->
+        <derby.exasol.client.version>10.16.1.1</derby.exasol.client.version>
+        <test.java.version>17</test.java.version>
     </properties>
     <profiles>
         <profile>
@@ -32,6 +34,12 @@
             <id>expensive</id>
             <properties>
                 <test.excludeTags/>
+            </properties>
+        </profile>
+        <profile>
+            <id>derby-tests</id>
+            <properties>
+                <test.java.version>21</test.java.version>
             </properties>
         </profile>
     </profiles>
@@ -172,6 +180,52 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-derby-client-for-exasol</id>
+                        <phase>process-test-resources</phase>
+                        <goals><goal>copy</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.apache.derby</groupId>
+                                    <artifactId>derbyclient</artifactId>
+                                    <version>${derby.exasol.client.version}</version>
+                                    <outputDirectory>${project.build.directory}/derby-client</outputDirectory>
+                                    <destFileName>derbyclient.jar</destFileName>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>org.apache.derby</groupId>
+                                    <artifactId>derbyshared</artifactId>
+                                    <version>${derby.exasol.client.version}</version>
+                                    <outputDirectory>${project.build.directory}/derby-client</outputDirectory>
+                                    <destFileName>derbyshared.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-toolchains-plugin</artifactId>
+                <configuration>
+                    <toolchains><jdk><version>21</version></jdk></toolchains>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration><jdkToolchain><version>${test.java.version}</version></jdkToolchain></configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration><jdkToolchain><version>${test.java.version}</version></jdkToolchain></configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <compilerArgs>
@@ -210,22 +264,9 @@
                 <artifactId>versions-maven-plugin</artifactId>
                 <configuration>
                     <excludes>
-                        <!-- We need Derby version 10.16.x because it is the latest version compatible with Java 17 -->
-                        <exclude>org.apache.derby:derbynet:jar:*:*</exclude>
-                        <exclude>org.apache.derby:derbyclient:jar:*:*</exclude>
                         <!-- Don't update to 2.0 here, because this currently breaks integration with the testcontainer -->
                         <exclude>org.slf4j:slf4j-jdk14:jar:*:*</exclude>
                     </excludes>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.sonatype.ossindex.maven</groupId>
-                <artifactId>ossindex-maven-plugin</artifactId>
-                <configuration>
-                    <excludeVulnerabilityIds>
-                        <!-- org.apache.derby:derby:jar:10.16.1.1 is required only for tests, newer versions don't support Java 17 any more. -->
-                        <exclude>CVE-2022-46337</exclude>
-                    </excludeVulnerabilityIds>
                 </configuration>
             </plugin>
         </plugins>
@@ -233,7 +274,7 @@
     <parent>
         <artifactId>exasol-testcontainers-generated-parent</artifactId>
         <groupId>com.exasol</groupId>
-        <version>9.0.0</version>
+        <version>9.0.1</version>
         <relativePath>pk_generated_parent.pom</relativePath>
     </parent>
 </project>

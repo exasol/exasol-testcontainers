@@ -14,6 +14,10 @@ This document's section structure is derived from the "[arc42](https://arc42.org
 
 This section introduces technical system constraints.
 
+## Java Build and Runtime Compatibility
+
+ETC targets Java 17 and builds its production and test sources with JDK 21 using `--release 17`. The main CI matrix runs the tests on Java 17. Derby 10.17 is a test-only dependency that requires Java 21, so its driver integration test runs separately on Java 21. The Exasol JDBC runtime uses Java 17, so that test installs the Java 17-compatible Derby 10.16 client and shared library into Exasol while the Derby server uses 10.17. The LDAP vulnerability affects the Derby engine, not those client libraries.
+
 ## Exasol Docker Container Requires Privileged Mode
 `const~exasol-docker-container-requires-privileged-mode~1`
 
@@ -289,6 +293,7 @@ Needs: impl, itest
 
 To make sure that the support packages have the same content, we us the `exasupport` utility that ships with all Exasol variants.
 `exasupport` creates a standardized archive containing all relevant information for investigating problems with an Exasol cluster.
+The retriever runs `exasupport` in the container and copies the resulting archive from `/exa/tmp/support` to the configured host directory using the Testcontainers file-copy API. It does not bind the host directory into the container.
 
 #### Configure `SupportInformationRetriever` via API
 `dsn~configure-support-information-retriever-via-api~1`

@@ -450,7 +450,7 @@ One way is to request that via the API:
 .withSupportInformationRecordedAtExit(<target-directory-on-the-host>, <exit-type>)
 ```
 
-This configures the ETC to map a host directory so that support archives are created there.
+This configures ETC to copy the support archive to the specified host directory.
 
 On log level `INFO` you will see a message like the one below, taken from a JUnit test where the feature was enabled:
 
@@ -459,7 +459,7 @@ On log level `INFO` you will see a message like the one below, taken from a JUni
 Wrote support archive to: /tmp/junit16072898015769568356/exacluster_debuginfo_2021_07_23-09_26_16.tar.gz
 ```
 
-As you can see, `exasupport` created an archive `exacluster_debuginfo_<date>-<time>.tar.gz` that then appears in the mapped host directory. Since the monitored exit type included the actual exit type, ETC triggered `exasupport`.
+As you can see, `exasupport` created an archive `exacluster_debuginfo_<date>-<time>.tar.gz` that then appears in the configured host directory. Since the monitored exit type included the actual exit type, ETC triggered `exasupport`.
 
 You can pick the exit type to be monitored from the following list:
 
