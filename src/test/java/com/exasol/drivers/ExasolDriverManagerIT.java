@@ -14,9 +14,10 @@ import java.sql.*;
 import java.util.List;
 import java.util.UUID;
 
-import org.apache.derby.shared.common.info.ProductVersionHolder;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledForJreRange;
+import org.junit.jupiter.api.condition.JRE;
 import org.junit.jupiter.api.io.TempDir;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -56,12 +57,13 @@ class ExasolDriverManagerIT {
 
     // [itest->dsn~installing-a-jdbc-driver-from-host-filesystem~1]
     @Test
+    @EnabledForJreRange(min = JRE.JAVA_21)
     void testInstallDerbyDriver(@TempDir final Path derbyTempDir) throws Exception {
         final String hostIP = EXASOL.getHostIp();
         try (LocalDerbyServer derby = LocalDerbyServer.start(derbyTempDir, hostIP)) {
             final Driver derbyDriver = derby.getDriver();
-            final Path driverPath = jarPath(derbyDriver.getClass());
-            final Path sharedPath = jarPath(ProductVersionHolder.class);
+            final Path driverPath = Path.of("target", "derby-client", "derbyclient.jar");
+            final Path sharedPath = Path.of("target", "derby-client", "derbyshared.jar");
             final ExasolDriverManager exasolDriverManager = EXASOL.getDriverManager();
             final DatabaseDriver driver = JdbcDriver.builder(derby.getDriverName())
                     .prefix("jdbc:derby:")
@@ -83,10 +85,6 @@ class ExasolDriverManagerIT {
                 assertThat(result.getString(1), equalTo(expectedContent));
             }
         }
-    }
-
-    private static Path jarPath(final Class<?> type) throws Exception {
-        return Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI());
     }
 
     private void prepareDerbyInMemoryTableWithContent(final LocalDerbyServer derby, final String content)

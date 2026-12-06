@@ -1,11 +1,11 @@
 package com.exasol.support;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.testcontainers.containers.BindMode;
 import org.testcontainers.containers.Container;
 import org.testcontainers.containers.Container.ExecResult;
 
@@ -28,7 +28,7 @@ public class SupportInformationRetriever {
     static final String SUPPORT_ARCHIVE_PREFIX = "exacluster_debuginfo_";
     private static final String[] EXASUPPORT_COMMAND = {"exasupport", "-d", "0"};
     private static final Logger LOGGER = LoggerFactory.getLogger(SupportInformationRetriever.class);
-    private static final String MAPPED_HOST_DIRECTORY = "/exa/tmp/support";
+    private static final String CONTAINER_SUPPORT_DIRECTORY = "/exa/tmp/support";
     private static final ExitType DEFAULT_MONITORED_EXIT_TYPE = ExitType.EXIT_NONE;
     private final Container<? extends Container<?>> container;
     private Path targetDirectory;
@@ -57,15 +57,13 @@ public class SupportInformationRetriever {
     }
 
     /**
-     * Map a host directory as target directory for the support bundle.
+     * Configure a host directory as target directory for the support bundle.
      *
      * @param targetDirectory host directory in which to create the support bundle
      */
     // [impl->dsn~configure-support-information-retriever-via-api~1]
-    @SuppressWarnings("deprecation") // Will be fixed in https://github.com/exasol/exasol-testcontainers/issues/253
     public void mapTargetDirectory(final Path targetDirectory) {
         this.targetDirectory = targetDirectory;
-        this.container.withFileSystemBind(targetDirectory.toString(), MAPPED_HOST_DIRECTORY, BindMode.READ_WRITE);
     }
 
     /**
@@ -79,7 +77,7 @@ public class SupportInformationRetriever {
     }
 
     /**
-     * Produce the support information bundle archive in the mapped directory.
+     * Produce the support information bundle archive in the configured directory.
      *
      * @param exitType type of exit that occurred
      */
@@ -100,6 +98,8 @@ public class SupportInformationRetriever {
             if (result.getExitCode() == ExitCode.OK) {
                 final String filename = extractFilenameFromConsoleMessage(result);
                 final String hostPath = getHostPath(filename);
+                Files.createDirectories(this.targetDirectory);
+                this.container.copyFileFromContainer(CONTAINER_SUPPORT_DIRECTORY + "/" + filename, hostPath);
                 logSuccessfulArchiveCreationAttempt(exitType, hostPath);
             } else {
                 logFailedSupportArchiveCreationAttempt(exitType, result.getStderr());
