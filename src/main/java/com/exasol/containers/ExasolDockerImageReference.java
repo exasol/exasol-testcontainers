@@ -76,6 +76,7 @@ public interface ExasolDockerImageReference {
      * @return {@code true} if a version prefix.
      */
     public boolean hasPrefix();
+
     /**
      * Get the version suffix of the {@code exasol/docker-db} image if possible.
      * <p>

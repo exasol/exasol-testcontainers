@@ -128,7 +128,7 @@ class ScriptLanguageContainerInstallerTest {
         testee().install(ScriptLanguageContainer.builder().language(Language.PYTHON).localFile(file).build());
 
         assertAll(() -> assertThat(config.format(), equalTo(
-                "PYTHON3=localzmq+protobuf:///bfsdefault/default/file?lang=python#buckets/bfsdefault/default/file/exaudf/exaudfclient_py3")),
+                "PYTHON3=localzmq+protobuf:///bfsdefault/default/file?lang=python#buckets/bfsdefault/default/file/exaudf/exaudfclient")),
                 () -> verify(bucketMock).uploadFile(file, file.getFileName().toString()),
                 () -> verify(slcConfiguratorMock).write(same(config)));
     }

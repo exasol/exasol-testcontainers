@@ -393,28 +393,29 @@ ScriptLanguageContainer slc = ScriptLanguageContainer.builder()
 ExasolContainer container = new ExasolContainer().withReuse(true).withScriptLanguageContainer(slc);
 ```
 
-You can also specify a released SLC from [script-languages-release](https://github.com/exasol/script-languages-release/releases):
+You can also specify a released SLC from [script-languages-release](https://github.com/exasol/script-languages-release/releases). This example uses the Python 3.12 SLC for x64; choose the asset and checksum matching your database architecture:
 
 ```java
 ScriptLanguageContainer slc = ScriptLanguageContainer.builder()
     .language(Language.PYTHON)
-    .slcRelease("7.1.0", "template-Exasol-all-python-3.10_release.tar.gz")
-    .sha512sum("db19e16b9cb5b3d02c44ad6e401eb9296b0483c0078a2e23ac00ad7f26473d115febb0c799a86aed33f49252947a86aa7e8927571a2679131da52e5fc090939c")
+    .slcRelease("13.1.0", "template-Exasol-all-python-3.12_release_x64_13.1.0.tar.gz")
+    .sha512sum("53dd6872bb7328c419381f5c8a4718a448bfd599c2d03480415c49f3e329c60ce4d96f7c15f4b195d0c076600402610922e5937504a8f47739a58deef8c26462")
     .build();
 ```
 
-You can also specify the URL directly:
+The internal release endpoint used by `slcRelease()` is temporarily unavailable. As a workaround, specify the GitHub release asset URL directly (see [#312](https://github.com/exasol/exasol-testcontainers/issues/312)):
 
 ```java
 ScriptLanguageContainer slc = ScriptLanguageContainer.builder()
     .language(Language.PYTHON)
-    .url("https://github.com/exasol/script-languages-release/releases/download/7.1.0/template-Exasol-all-python-3.10_release.tar.gz")
-    .sha512sum("db19e16b9cb5b3d02c44ad6e401eb9296b0483c0078a2e23ac00ad7f26473d115febb0c799a86aed33f49252947a86aa7e8927571a2679131da52e5fc090939c")
+    .url("https://github.com/exasol/script-languages-release/releases/download/13.1.0/template-Exasol-all-python-3.12_release_x64_13.1.0.tar.gz")
+    .sha512sum("53dd6872bb7328c419381f5c8a4718a448bfd599c2d03480415c49f3e329c60ce4d96f7c15f4b195d0c076600402610922e5937504a8f47739a58deef8c26462")
     .build();
 ```
 
 Please note:
 * The SHA512 checksum is required to ensure the validity of downloaded files.
+* The default Python entry point is `/exaudf/exaudfclient`. For older SLCs such as 7.1.0, use `.udfEntryPoint("/exaudf/exaudfclient_py3")`.
 * When reusing a Docker Container, ETC installs the SLC only once.
 * By default, ETC uses SLC aliases `JAVA`, `R` and `PYTHON3` depending on the chosen language. This will overwrite the default SLC for the language. If necessary you can specify a custom alias, e.g. `.alias("JAVA17")`.
 * See the [Exasol DB documentation](https://docs.exasol.com/db/latest/database_concepts/udf_scripts/adding_new_packages_script_languages.htm) for details about installing SLCs.

@@ -13,21 +13,25 @@ public final class ContainerStatus implements Serializable {
     private static final long serialVersionUID = 8005816552446840053L;
     /**
      * Serialized container identifier.
+     * 
      * @serial
      */
     private final String containerId;
     /**
      * Serialized service states.
+     * 
      * @serial
      */
     private final EnumMap<ExasolService, ServiceStatus> serviceStatuses = new EnumMap<>(ExasolService.class);
     /**
      * Serialized applied workarounds.
+     * 
      * @serial
      */
     private final HashSet<String> appliedWorkarounds = new HashSet<>();
     /**
      * Serialized installed SLCs.
+     * 
      * @serial
      */
     private final HashSet<ScriptLanguageContainer> installedSlcs = new HashSet<>();

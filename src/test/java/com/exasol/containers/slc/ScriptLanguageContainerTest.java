@@ -2,6 +2,7 @@ package com.exasol.containers.slc;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 import java.nio.file.Path;
 
@@ -17,6 +18,7 @@ import com.jparams.verifier.tostring.ToStringVerifier;
 import nl.jqno.equalsverifier.EqualsVerifier;
 
 class ScriptLanguageContainerTest {
+
     @Test
     void testEqualsContract() {
         EqualsVerifier.forClass(ScriptLanguageContainer.class).verify();
@@ -58,7 +60,7 @@ class ScriptLanguageContainerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "JAVA, /exaudf/exaudfclient", "R, /exaudf/exaudfclient", "PYTHON, /exaudf/exaudfclient_py3" })
+    @CsvSource({ "JAVA, /exaudf/exaudfclient", "R, /exaudf/exaudfclient", "PYTHON, /exaudf/exaudfclient" })
     void defaultUdfEntryPoint(final Language language, final String expectedEntryPoint) {
         final ScriptLanguageContainer container = ScriptLanguageContainer.builder().language(language)
                 .localFile(Path.of("test")).build();
@@ -70,5 +72,17 @@ class ScriptLanguageContainerTest {
         final ScriptLanguageContainer container = ScriptLanguageContainer.builder().language(Language.JAVA)
                 .udfEntryPoint("/custom/udf_entry_point").localFile(Path.of("test")).build();
         assertThat(container.getUdfEntryPoint(), equalTo("/custom/udf_entry_point"));
+    }
+
+    @Test
+    void slcReleaseBuildsReleaseUrl() {
+        final ScriptLanguageContainer container = ScriptLanguageContainer.builder().language(Language.PYTHON).slcRelease("13.1.0", "example.tar.gz")
+                .sha512sum("checksum").build();
+
+        assertAll(
+                () -> assertThat(container.getUrl().toString(), equalTo(
+                        "https://extensions-internal.exasol.com/com.exasol/script-languages-release/13.1.0/example.tar.gz")),
+                () -> assertThat(container.getSha512sum(), equalTo("checksum")),
+                () -> assertThat(container.getLocalFile(), nullValue()));
     }
 }

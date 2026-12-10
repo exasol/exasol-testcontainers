@@ -12,7 +12,7 @@ class SlcUrlFormatterTest {
     @Test
     void formatPython() {
         assertThat(format(ScriptLanguageContainer.builder().language(Language.PYTHON), "container"), equalTo(
-                "localzmq+protobuf:///bfsdefault/default/container?lang=python#buckets/bfsdefault/default/container/exaudf/exaudfclient_py3"));
+                "localzmq+protobuf:///bfsdefault/default/container?lang=python#buckets/bfsdefault/default/container/exaudf/exaudfclient"));
     }
 
     @Test

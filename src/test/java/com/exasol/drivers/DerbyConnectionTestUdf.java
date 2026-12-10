@@ -1,14 +1,15 @@
 package com.exasol.drivers;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+
 import com.exasol.ExaIterator;
 import com.exasol.ExaMetadata;
-
-import java.sql.DriverManager;
 
 /**
  * This class contains a minimal Java User Defined Functions (UDF).
  * <p>
- *  The purpose of this class is to exercise a database connection from the running Exasol container to another database
+ * The purpose of this class is to exercise a database connection from the running Exasol container to another database
  * -- Apache Derby in this case.
  * </p>
  * <p>
@@ -20,16 +21,16 @@ import java.sql.DriverManager;
  * </p>
  */
 class DerbyConnectionTestUdf {
-    static String run(ExaMetadata metadata, ExaIterator context) throws Exception {
+    @SuppressWarnings("java:S1172") // Unused parameters are required by UDF API
+    static String run(final ExaMetadata metadata, final ExaIterator context) throws Exception {
         assertDerbyDriverAvailable();
-        try(java.sql.Connection connection = DriverManager.getConnection("jdbc:derby:memory:test;create=true;")
-        ) {
+        try (Connection connection = DriverManager.getConnection("jdbc:derby:memory:test;create=true;")) {
             return connection.getMetaData().getDatabaseProductName();
         }
     }
 
     private static void assertDerbyDriverAvailable() {
-        if(DriverManager.drivers().noneMatch(driver -> driver.getClass().getName().toLowerCase().contains("derby"))) {
+        if (DriverManager.drivers().noneMatch(driver -> driver.getClass().getName().toLowerCase().contains("derby"))) {
             throw new AssertionError("Derby driver not available through driver manager.");
         }
     }
