@@ -21,6 +21,7 @@ import com.exasol.ExaMetadata;
  * </p>
  */
 class DerbyConnectionTestUdf {
+    @SuppressWarnings("java:S1172") // Unused parameters are required by UDF API
     static String run(final ExaMetadata metadata, final ExaIterator context) throws Exception {
         assertDerbyDriverAvailable();
         try (Connection connection = DriverManager.getConnection("jdbc:derby:memory:test;create=true;")) {
