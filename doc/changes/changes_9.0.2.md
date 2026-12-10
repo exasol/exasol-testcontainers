@@ -4,11 +4,11 @@ Code name: Yasson security finding
 
 ## Summary
 
-This update records a resource exhaustion vulnerability in Yasson.
+This update fixes a resource exhaustion vulnerability in Yasson.
 
 ## Security
 
-* CVE-2026-137408: Resource exhaustion in dependency `org.eclipse.yasson:yasson:jar:3.0.5:runtime`.
+* Fixed CVE-2026-137408 (Resource exhaustion) in dependency `org.eclipse.yasson:yasson:jar:3.0.5:runtime`.
 
 ## Dependency Updates
 
