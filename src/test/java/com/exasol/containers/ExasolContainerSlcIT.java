@@ -80,11 +80,7 @@ class ExasolContainerSlcIT {
             final String schemaName = "TEST_" + TIMESTAMP;
             statement.execute("create schema " + schemaName);
             final String udf = String.format("""
-                    CREATE \
-                    %s\
-                     SCALAR SCRIPT \
-                    %s\
-                    .get_python_version()
+                    CREATE %s SCALAR SCRIPT %s.get_python_version()
                     RETURNS VARCHAR(2000) AS
                     import sys
                     def run(ctx):
