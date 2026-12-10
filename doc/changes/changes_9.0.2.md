@@ -6,6 +6,14 @@ Code name: Yasson security finding
 
 This update fixes a resource exhaustion vulnerability in Yasson.
 
+## Breaking Changes
+
+* The default Python SLC entry point is now `/exaudf/exaudfclient`. For older SLCs that use `/exaudf/exaudfclient_py3`, call `.udfEntryPoint("/exaudf/exaudfclient_py3")` on the builder.
+
+## Known Issues
+
+* The internal SLC release URL used by `slcRelease()` is temporarily unavailable. Use `.url(...)` with the direct GitHub release asset URL and its SHA-512 checksum as a workaround. See [#312](https://github.com/exasol/exasol-testcontainers/issues/312).
+
 ## Security
 
 * Fixed CVE-2026-137408 (Resource exhaustion) in dependency `org.eclipse.yasson:yasson:jar:3.0.5:runtime`.

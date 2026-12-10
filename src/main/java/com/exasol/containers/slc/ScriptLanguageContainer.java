@@ -218,7 +218,7 @@ public final class ScriptLanguageContainer implements Serializable {
          * Default values:
          * <ul>
          * <li>Java, R: {@code /exaudf/exaudfclient}</li>
-         * <li>Python 3: {@code /exaudf/exaudfclient_py3}</li>
+         * <li>Python 3: {@code /exaudf/exaudfclient}</li>
          * </ul>
          *
          * @param udfEntryPoint entry point for the UDF
@@ -306,7 +306,7 @@ public final class ScriptLanguageContainer implements Serializable {
         /** SLC supports running R UDFs */
         R("r", "R", "/exaudf/exaudfclient"),
         /** SLC supports running Python UDFs */
-        PYTHON("python", "PYTHON3", "/exaudf/exaudfclient_py3");
+        PYTHON("python", "PYTHON3", "/exaudf/exaudfclient");
 
         private final String name;
         private final String defaultAlias;

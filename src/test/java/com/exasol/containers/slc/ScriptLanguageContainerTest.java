@@ -58,7 +58,7 @@ class ScriptLanguageContainerTest {
     }
 
     @ParameterizedTest
-    @CsvSource({ "JAVA, /exaudf/exaudfclient", "R, /exaudf/exaudfclient", "PYTHON, /exaudf/exaudfclient_py3" })
+    @CsvSource({ "JAVA, /exaudf/exaudfclient", "R, /exaudf/exaudfclient", "PYTHON, /exaudf/exaudfclient" })
     void defaultUdfEntryPoint(final Language language, final String expectedEntryPoint) {
         final ScriptLanguageContainer container = ScriptLanguageContainer.builder().language(language)
                 .localFile(Path.of("test")).build();
