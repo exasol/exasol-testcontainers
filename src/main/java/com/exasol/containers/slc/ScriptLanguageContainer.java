@@ -297,16 +297,19 @@ public final class ScriptLanguageContainer implements Serializable {
         }
     }
 
+    private static final String DEFAULT_ENTRYPOINT = "/exaudf/exaudfclient";
+
     /**
      * The UDF language supported by the SLC.
      */
     public enum Language {
+
         /** SLC supports running Java UDFs */
-        JAVA("java", "JAVA", "/exaudf/exaudfclient"),
+        JAVA("java", "JAVA", DEFAULT_ENTRYPOINT),
         /** SLC supports running R UDFs */
-        R("r", "R", "/exaudf/exaudfclient"),
+        R("r", "R", DEFAULT_ENTRYPOINT),
         /** SLC supports running Python UDFs */
-        PYTHON("python", "PYTHON3", "/exaudf/exaudfclient");
+        PYTHON("python", "PYTHON3", DEFAULT_ENTRYPOINT);
 
         private final String name;
         private final String defaultAlias;
