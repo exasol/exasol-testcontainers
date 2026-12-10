@@ -7,6 +7,7 @@ public class DatabaseServiceException extends RuntimeException {
     private static final long serialVersionUID = 7564249305493337072L;
     /**
      * Serialized database name.
+     * 
      * @serial
      */
     private final String databaseName;

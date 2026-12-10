@@ -1,6 +1,5 @@
 package com.exasol.clusterlogs;
 
-
 import com.exasol.bucketfs.monitor.BucketFsMonitor.State;
 import com.exasol.bucketfs.monitor.LineCountRetriever;
 import com.exasol.bucketfs.testcontainers.LogPatternProvider;

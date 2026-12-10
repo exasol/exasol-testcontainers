@@ -75,6 +75,7 @@ class LiteralExasolDockerImageReference implements ExasolDockerImageReference {
     public boolean hasPrefix() {
         return false;
     }
+
     @Override
     public String getSuffix() {
         throw new IllegalStateException(ILLEGAL_VERSION_DETAIL_ACCESS_MESSAGE);
