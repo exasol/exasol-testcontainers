@@ -1,4 +1,4 @@
-# Test Containers for Exasol on Docker 9.0.2, released 2026-12-10
+# Test Containers for Exasol on Docker 10.0.0, released 2026-12-10
 
 Code name: Yasson security finding
 
@@ -28,3 +28,7 @@ This update fixes a resource exhaustion vulnerability in Yasson.
 ### Test Dependency Updates
 
 * Updated `com.exasol:hamcrest-resultset-matcher:1.7.4` to `1.7.6`
+
+### Plugin Dependency Updates
+
+* Updated `com.exasol:project-keeper-maven-plugin:5.8.2` to `5.9.0`

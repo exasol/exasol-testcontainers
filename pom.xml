@@ -2,7 +2,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <artifactId>exasol-testcontainers</artifactId>
-    <version>9.0.2</version>
+    <version>10.0.0</version>
     <name>Test containers for Exasol on Docker</name>
     <description>This module provides abstraction for generation, startup, shutdown and use of an
         Exasol database running on Docker.</description>
@@ -185,7 +185,9 @@
                     <execution>
                         <id>copy-derby-client-for-exasol</id>
                         <phase>process-test-resources</phase>
-                        <goals><goal>copy</goal></goals>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
                         <configuration>
                             <artifactItems>
                                 <artifactItem>
@@ -211,18 +213,30 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-toolchains-plugin</artifactId>
                 <configuration>
-                    <toolchains><jdk><version>21</version></jdk></toolchains>
+                    <toolchains>
+                        <jdk>
+                            <version>21</version>
+                        </jdk>
+                    </toolchains>
                 </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <configuration><jdkToolchain><version>${test.java.version}</version></jdkToolchain></configuration>
+                <configuration>
+                    <jdkToolchain>
+                        <version>${test.java.version}</version>
+                    </jdkToolchain>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <configuration><jdkToolchain><version>${test.java.version}</version></jdkToolchain></configuration>
+                <configuration>
+                    <jdkToolchain>
+                        <version>${test.java.version}</version>
+                    </jdkToolchain>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -237,7 +251,7 @@
             <plugin>
                 <groupId>com.exasol</groupId>
                 <artifactId>project-keeper-maven-plugin</artifactId>
-                <version>5.8.2</version>
+                <version>5.9.0</version>
                 <executions>
                     <execution>
                         <goals>
@@ -274,7 +288,7 @@
     <parent>
         <artifactId>exasol-testcontainers-generated-parent</artifactId>
         <groupId>com.exasol</groupId>
-        <version>9.0.2</version>
+        <version>10.0.0</version>
         <relativePath>pk_generated_parent.pom</relativePath>
     </parent>
 </project>
