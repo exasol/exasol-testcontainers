@@ -1,3 +1,4 @@
+<!-- Generated and maintained by https://github.com/exasol/project-keeper -->
 # Changes
 
 * [10.0.0](changes_10.0.0.md)
