@@ -1,9 +1,7 @@
 package com.exasol.containers.slc;
 
 import java.io.Serializable;
-import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URL;
+import java.net.*;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.Optional;
@@ -18,31 +16,37 @@ public final class ScriptLanguageContainer implements Serializable {
     private static final long serialVersionUID = -3295522116885302191L;
     /**
      * Serialized language setting.
+     *
      * @serial
      */
     private final Language language;
     /**
      * Serialized alias.
+     *
      * @serial
      */
     private final String alias;
     /**
      * Serialized UDF entry point.
+     *
      * @serial
      */
     private final String udfEntryPoint;
     /**
      * Serialized local file path; stored as a string because {@link Path} is not serializable.
+     *
      * @serial
      */
     private final String localFile;
     /**
      * Serialized URL.
+     *
      * @serial
      */
     private final String url;
     /**
      * Serialized checksum.
+     *
      * @serial
      */
     private final String sha512sum;
@@ -58,7 +62,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
     /**
      * Create a new {@link Builder} for a {@link ScriptLanguageContainer}.
-     * 
+     *
      * @return a new {@link Builder}
      */
     public static Builder builder() {
@@ -100,7 +104,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
     /**
      * Get the local file of the SLC. This is only set if {@link getUrl} returns {@code null}.
-     * 
+     *
      * @return the local file of the SLC
      */
     public Path getLocalFile() {
@@ -109,7 +113,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
     /**
      * Get the URL of the SLC. This is only set if {@link getLocalFile()} returns {@code null}.
-     * 
+     *
      * @return URL of the SLC
      */
     public URL getUrl() {
@@ -127,7 +131,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
     /**
      * Get the sha512sum of the SLC. This is required for SLCs downloaded from the internet.
-     * 
+     *
      * @return sha512sum of the SLC
      */
     public String getSha512sum() {
@@ -179,7 +183,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
         /**
          * Set the UDF language of the SLC.
-         * 
+         *
          * @param language UDF language
          * @return {@code this} for fluent programming
          */
@@ -198,7 +202,7 @@ public final class ScriptLanguageContainer implements Serializable {
          * <li>R: {@code R}</li>
          * <li>Python: {@code PYTHON3}</li>
          * </ul>
-         * 
+         *
          * @param alias alias of the SLC
          * @return {@code this} for fluent programming
          */
@@ -229,7 +233,7 @@ public final class ScriptLanguageContainer implements Serializable {
          * Set the local file of the SLC. Use this method if the SLC is available as a local file.
          * <p>
          * This is an alternative to {@link #url(String)}.
-         * 
+         *
          * @param localFile local file of the SLC
          * @return {@code this} for fluent programming
          */
@@ -244,8 +248,8 @@ public final class ScriptLanguageContainer implements Serializable {
          * from a server.
          * <p>
          * This is an alternative to {@link #localFile(Path)}.
-         * 
-         * 
+         *
+         *
          * @param url url of the SLC
          * @return {@code this} for fluent programming
          */
@@ -260,21 +264,20 @@ public final class ScriptLanguageContainer implements Serializable {
          * "https://github.com/exasol/script-languages-release/releases">https://github.com/exasol/script-languages-release</a>.
          * <p>
          * This is a convenience method that sets the URL using {@link #url(String)} based on version and file name.
-         * 
+         *
          * @param version  version of the SLC release
          * @param fileName file name of the SLC
          * @return {@code this} for fluent programming
          */
         // [impl->dsn~install-custom-slc.url~1]
         public Builder slcRelease(final String version, final String fileName) {
-            return url("https://extensions-internal.exasol.com/com.exasol/script-languages-release/" + version + "/"
-                    + fileName);
+            return url("https://extensions-internal.exasol.com/com.exasol/script-languages-release/" + version + "/" + fileName);
         }
 
         /**
          * Set the sha512sum of the SLC. This is required for SLCs when {@link #url(String)} or
          * {@link #slcRelease(String, String)} was used.
-         * 
+         *
          * @param sha512sum sha512sum of the SLC
          * @return {@code this} for fluent programming
          */
@@ -286,7 +289,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
         /**
          * Build the {@link ScriptLanguageContainer}.
-         * 
+         *
          * @return the built {@link ScriptLanguageContainer}
          */
         public ScriptLanguageContainer build() {
@@ -317,7 +320,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
         /**
          * Get the default UDF entry point for the language.
-         * 
+         *
          * @return default UDF entry point
          */
         String getDefaultUdfEntryPoint() {
@@ -326,7 +329,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
         /**
          * Get the default alias for the language.
-         * 
+         *
          * @return default alias
          */
         String getDefaultAlias() {
@@ -335,7 +338,7 @@ public final class ScriptLanguageContainer implements Serializable {
 
         /**
          * Get the language name used for specifying the SLC.
-         * 
+         *
          * @return name of the language
          */
         public String getName() {
